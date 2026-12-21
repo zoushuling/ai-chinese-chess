@@ -75,11 +75,12 @@
       <div class="modal-title">📖 玩法说明</div>
       <div class="modal-body">
         <div class="hint">
+          <p style="margin:0 0 8px;">💡 <b>说明</b>：本网页端为<b>免安装在线试玩版</b>；完整 DSH 插件（纯模型原生推理、双会话机机对战、交互式 SVG 棋盘与 <code>dsh-soul-md</code> 人设卡生态）已独立维护于 <a href="https://github.com/zoushuling/dsh-xiangqi" target="_blank" rel="noopener" style="color:var(--accent)">github.com/zoushuling/dsh-xiangqi</a>。</p>
           <p style="margin:0 0 8px;">🎮 <b>基本玩法</b>：点击己方棋子（绿色高亮并显示落点提示），再点击目标位置走子；红方先手。</p>
           <p style="margin:0 0 8px;">🤖 <b>人机对战</b>：右上角 ⚙️ 设置 可选择对手人设、玩家执子、AI 棋力、悔棋次数。</p>
           <p style="margin:0 0 8px;">💬 <b>AI 聊天</b>：右侧面板可自由聊天，或使用「分析局面 / 给我提示 / 嘲讽我 / 复盘」快捷指令。</p>
           <p style="margin:0 0 8px;">🎬 <b>AI 观战</b>：顶栏切换到「AI 观战」，看两位 AI 按不同人设对弈并实时解说。</p>
-          <p style="margin:0 0 8px;">🔑 <b>API Key</b>：AI 聊天与"有风格"的走子需要在 ⚙️ 设置 中配置 OpenAI 兼容 API Key（仅保存在本机浏览器）。<b>不配置也能玩</b>，AI 会降级为本地引擎。</p>
+          <p style="margin:0 0 8px;">🔑 <b>API Key</b>：在 ⚙️ 设置 →「🔑 服务商与模型」只需填一次 API Key 并点击「探测模型」，即可自动拉取可用模型与思考强度能力（仅保存在本机浏览器）。<b>不配置也能玩</b>，AI 会降级为本地引擎。</p>
           <p style="margin:0;">⚠️ <b>提示</b>：若双击本文件后 API 调用失败，可能是浏览器对 file:// 页面的跨域限制，请更换支持 CORS 的服务商，或使用「启动游戏.bat」本地服务器方式。</p>
         </div>
       </div>
@@ -103,12 +104,13 @@
 
   <!-- ======== 设置弹窗 ======== -->
   <div id="modalSettings" class="modal hidden">
-    <div class="modal-box">
+    <div class="modal-box wide">
       <div class="modal-title">⚙️ 设置</div>
       <div class="modal-body">
         <!-- ======== 页签栏 ======== -->
         <div class="settings-tabs" id="settingsTabs">
           <button type="button" class="stab active" data-pane="general">一般设置</button>
+          <button type="button" class="stab" data-pane="providers">🔑 服务商与模型</button>
           <button type="button" class="stab" data-pane="human">对弈LLM设置</button>
           <button type="button" class="stab" data-pane="spectate">观战LLM设置</button>
           <button type="button" class="stab" data-pane="logs">📜 日志</button>
@@ -278,6 +280,65 @@
           </fieldset>
         </div>
 
+        <!-- ======== 服务商与模型池（Antigravity / DSH 风格：填一次 Key，自动探测模型与思考能力） ======== -->
+        <div class="settings-pane hidden" id="paneProviders">
+          <div class="hint" style="margin-top:0;">
+            只需选服务商 → 填 API Key → 点击「探测可用模型」。已配置的服务商可在「对弈 LLM」与「观战 LLM」中直接下拉选用，无需重复填写 Key。
+          </div>
+          <div class="prov-layout">
+            <div class="prov-sidebar">
+              <div class="prov-sidebar-head">
+                <span>服务商列表</span>
+                <button type="button" id="btnAddCustomProvider" class="mini">+ 自定义</button>
+              </div>
+              <div id="providerList" class="prov-list"></div>
+            </div>
+            <div class="prov-detail">
+              <div class="prov-detail-head">
+                <b id="provDetailTitle">OpenCode Go</b>
+                <span id="provDetailProto" class="prov-badge">openai</span>
+              </div>
+              <div id="provDetailHint" class="hint" style="margin:2px 0 8px;"></div>
+              <div class="row" id="provCustomNameRow" style="display:none;">
+                <label>名称</label>
+                <input id="provName" type="text" placeholder="例如：我的中转站">
+              </div>
+              <div class="row">
+                <label>API Key</label>
+                <input id="provApiKey" type="password" placeholder="粘贴 API Key（仅存本机浏览器）">
+                <button type="button" id="btnProbeProvider" class="mini primary">🔍 探测模型</button>
+              </div>
+              <div class="row">
+                <label></label>
+                <span id="provProbeStatus" class="hint" style="margin:0;"></span>
+              </div>
+              <details class="prov-adv" id="provAdvBox">
+                <summary>高级选项（接口地址 Base URL / 协议类型）</summary>
+                <div class="row">
+                  <label>Base URL</label>
+                  <input id="provBaseUrl" type="text" placeholder="https://api.xxx.com/v1">
+                </div>
+                <div class="row">
+                  <label>协议类型</label>
+                  <select id="provProtocol">
+                    <option value="openai">OpenAI 兼容 (/chat/completions)</option>
+                    <option value="anthropic">Anthropic 原生 (/messages)</option>
+                  </select>
+                </div>
+                <div class="row" id="provDeleteRow" style="display:none;">
+                  <label></label>
+                  <button type="button" id="btnDeleteCustomProvider" class="mini danger">🗑 删除此自定义服务商</button>
+                </div>
+              </details>
+              <div class="prov-models-head">
+                <span>可用模型 <small id="provModelsCount" class="hint"></small></span>
+                <input id="provModelFilter" type="text" placeholder="筛选模型名…">
+              </div>
+              <div id="provModelChips" class="prov-model-chips"></div>
+            </div>
+          </div>
+        </div>
+
         <!-- ======== 对弈 LLM 设置（人机对手） ======== -->
         <div class="settings-pane hidden" id="paneHuman">
           <fieldset id="llmGroupHuman">
@@ -285,18 +346,20 @@
             <div class="row">
               <label>服务商</label>
               <select id="setHumanProvider"></select>
+              <button type="button" id="btnProbeHuman" class="mini" title="拉取该服务商最新可用模型">🔍 探测</button>
             </div>
             <div class="row">
-              <label>Base URL</label>
-              <input id="setHumanBaseUrl" type="text" placeholder="https://api.xxx.com/v1">
+              <label>选择模型</label>
+              <select id="setHumanModelSelect"></select>
             </div>
             <div class="row">
-              <label>模型</label>
-              <input id="setHumanModel" type="text" placeholder="model-name">
+              <label>模型 ID</label>
+              <input id="setHumanModel" type="text" placeholder="可从上方下拉选择，也可直接手填">
             </div>
             <div class="row">
-              <label>API Key</label>
-              <input id="setHumanApiKey" type="password" placeholder="sk-...">
+              <label>模型能力</label>
+              <span id="capBadgeHuman" class="cap-badge">⚡ 标准</span>
+              <span id="capNoteHuman" class="hint" style="margin:0;"></span>
             </div>
             <div class="row">
               <label>函数调用</label>
@@ -317,21 +380,34 @@
               <span class="hint">本地提示词脚手架：规定模型的推演步骤与每步字数，思考要点不展示。任何模型可用，几乎不增加等待</span>
             </div>
             <div class="row">
-              <label>推理模型</label>
+              <label>思考强度</label>
               <div class="radio-row" id="setHumanReasoning">
                 <label><input type="radio" id="setHumanReasoningOff" name="setHumanReasoning" value="off" checked>关闭</label>
+                <label><input type="radio" id="setHumanReasoningOn" name="setHumanReasoning" value="on">开启</label>
                 <label><input type="radio" id="setHumanReasoningLow" name="setHumanReasoning" value="low">低</label>
                 <label><input type="radio" id="setHumanReasoningMedium" name="setHumanReasoning" value="medium">中</label>
                 <label><input type="radio" id="setHumanReasoningHigh" name="setHumanReasoning" value="high">高</label>
+                <label><input type="radio" id="setHumanReasoningXhigh" name="setHumanReasoning" value="xhigh">极高</label>
               </div>
             </div>
             <div class="row">
               <label></label>
-              <span class="hint">调用服务商原生思考能力（reasoning_content），需模型本身支持；思考结构与时长由服务商决定，等待明显变长</span>
+              <span class="hint">自动匹配当前模型支持的原生思考档位；关闭或选标准模型时不会下发思考参数</span>
             </div>
+            <details class="prov-adv">
+              <summary>高级覆盖（留空则自动复用「服务商与模型」池配置）</summary>
+              <div class="row">
+                <label>Base URL</label>
+                <input id="setHumanBaseUrl" type="text" placeholder="留空复用服务商池">
+              </div>
+              <div class="row">
+                <label>API Key</label>
+                <input id="setHumanApiKey" type="password" placeholder="留空复用服务商池">
+              </div>
+            </details>
             <div class="row">
               <label></label>
-              <span id="fcWarnHuman" class="fc-warn hidden">⚠️ 该模型（o 系列 / reasoner）不支持函数调用，走子将自动降级为 JSON 模式</span>
+              <span id="fcWarnHuman" class="fc-warn hidden">⚠️ 该模型不支持或不稳定支持函数调用，走子将自动降级为 JSON 模式</span>
             </div>
             <div class="row">
               <label></label>
@@ -351,18 +427,20 @@
             <div class="row">
               <label>服务商</label>
               <select id="setRedProvider"></select>
+              <button type="button" id="btnProbeRed" class="mini" title="拉取该服务商最新可用模型">🔍 探测</button>
             </div>
             <div class="row">
-              <label>Base URL</label>
-              <input id="setRedBaseUrl" type="text" placeholder="https://api.xxx.com/v1">
+              <label>选择模型</label>
+              <select id="setRedModelSelect"></select>
             </div>
             <div class="row">
-              <label>模型</label>
-              <input id="setRedModel" type="text" placeholder="model-name">
+              <label>模型 ID</label>
+              <input id="setRedModel" type="text" placeholder="可从上方下拉选择，也可直接手填">
             </div>
             <div class="row">
-              <label>API Key</label>
-              <input id="setRedApiKey" type="password" placeholder="sk-...">
+              <label>模型能力</label>
+              <span id="capBadgeRed" class="cap-badge">⚡ 标准</span>
+              <span id="capNoteRed" class="hint" style="margin:0;"></span>
             </div>
             <div class="row">
               <label>函数调用</label>
@@ -383,21 +461,34 @@
               <span class="hint">本地提示词脚手架：规定模型的推演步骤与每步字数，思考要点不展示。任何模型可用，几乎不增加等待</span>
             </div>
             <div class="row">
-              <label>推理模型</label>
+              <label>思考强度</label>
               <div class="radio-row" id="setRedReasoning">
                 <label><input type="radio" id="setRedReasoningOff" name="setRedReasoning" value="off" checked>关闭</label>
+                <label><input type="radio" id="setRedReasoningOn" name="setRedReasoning" value="on">开启</label>
                 <label><input type="radio" id="setRedReasoningLow" name="setRedReasoning" value="low">低</label>
                 <label><input type="radio" id="setRedReasoningMedium" name="setRedReasoning" value="medium">中</label>
                 <label><input type="radio" id="setRedReasoningHigh" name="setRedReasoning" value="high">高</label>
+                <label><input type="radio" id="setRedReasoningXhigh" name="setRedReasoning" value="xhigh">极高</label>
               </div>
             </div>
             <div class="row">
               <label></label>
-              <span class="hint">调用服务商原生思考能力（reasoning_content），需模型本身支持；思考结构与时长由服务商决定，等待明显变长</span>
+              <span class="hint">自动匹配当前模型支持的原生思考档位；关闭或选标准模型时不会下发思考参数</span>
             </div>
+            <details class="prov-adv">
+              <summary>高级覆盖（留空则自动复用「服务商与模型」池配置）</summary>
+              <div class="row">
+                <label>Base URL</label>
+                <input id="setRedBaseUrl" type="text" placeholder="留空复用服务商池">
+              </div>
+              <div class="row">
+                <label>API Key</label>
+                <input id="setRedApiKey" type="password" placeholder="留空复用服务商池">
+              </div>
+            </details>
             <div class="row">
               <label></label>
-              <span id="fcWarnRed" class="fc-warn hidden">⚠️ 该模型（o 系列 / reasoner）不支持函数调用，走子将自动降级为 JSON 模式</span>
+              <span id="fcWarnRed" class="fc-warn hidden">⚠️ 该模型不支持或不稳定支持函数调用，走子将自动降级为 JSON 模式</span>
             </div>
             <div class="row">
               <label></label>
@@ -413,18 +504,20 @@
             <div class="row">
               <label>服务商</label>
               <select id="setBlackProvider"></select>
+              <button type="button" id="btnProbeBlack" class="mini" title="拉取该服务商最新可用模型">🔍 探测</button>
             </div>
             <div class="row">
-              <label>Base URL</label>
-              <input id="setBlackBaseUrl" type="text" placeholder="https://api.xxx.com/v1">
+              <label>选择模型</label>
+              <select id="setBlackModelSelect"></select>
             </div>
             <div class="row">
-              <label>模型</label>
-              <input id="setBlackModel" type="text" placeholder="model-name">
+              <label>模型 ID</label>
+              <input id="setBlackModel" type="text" placeholder="可从上方下拉选择，也可直接手填">
             </div>
             <div class="row">
-              <label>API Key</label>
-              <input id="setBlackApiKey" type="password" placeholder="sk-...">
+              <label>模型能力</label>
+              <span id="capBadgeBlack" class="cap-badge">⚡ 标准</span>
+              <span id="capNoteBlack" class="hint" style="margin:0;"></span>
             </div>
             <div class="row">
               <label>函数调用</label>
@@ -445,21 +538,34 @@
               <span class="hint">本地提示词脚手架：规定模型的推演步骤与每步字数，思考要点不展示。任何模型可用，几乎不增加等待</span>
             </div>
             <div class="row">
-              <label>推理模型</label>
+              <label>思考强度</label>
               <div class="radio-row" id="setBlackReasoning">
                 <label><input type="radio" id="setBlackReasoningOff" name="setBlackReasoning" value="off" checked>关闭</label>
+                <label><input type="radio" id="setBlackReasoningOn" name="setBlackReasoning" value="on">开启</label>
                 <label><input type="radio" id="setBlackReasoningLow" name="setBlackReasoning" value="low">低</label>
                 <label><input type="radio" id="setBlackReasoningMedium" name="setBlackReasoning" value="medium">中</label>
                 <label><input type="radio" id="setBlackReasoningHigh" name="setBlackReasoning" value="high">高</label>
+                <label><input type="radio" id="setBlackReasoningXhigh" name="setBlackReasoning" value="xhigh">极高</label>
               </div>
             </div>
             <div class="row">
               <label></label>
-              <span class="hint">调用服务商原生思考能力（reasoning_content），需模型本身支持；思考结构与时长由服务商决定，等待明显变长</span>
+              <span class="hint">自动匹配当前模型支持的原生思考档位；关闭或选标准模型时不会下发思考参数</span>
             </div>
+            <details class="prov-adv">
+              <summary>高级覆盖（留空则自动复用「服务商与模型」池配置）</summary>
+              <div class="row">
+                <label>Base URL</label>
+                <input id="setBlackBaseUrl" type="text" placeholder="留空复用服务商池">
+              </div>
+              <div class="row">
+                <label>API Key</label>
+                <input id="setBlackApiKey" type="password" placeholder="留空复用服务商池">
+              </div>
+            </details>
             <div class="row">
               <label></label>
-              <span id="fcWarnBlack" class="fc-warn hidden">⚠️ 该模型（o 系列 / reasoner）不支持函数调用，走子将自动降级为 JSON 模式</span>
+              <span id="fcWarnBlack" class="fc-warn hidden">⚠️ 该模型不支持或不稳定支持函数调用，走子将自动降级为 JSON 模式</span>
             </div>
             <div class="row">
               <label></label>

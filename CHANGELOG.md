@@ -4,6 +4,21 @@
 > 每个 `## [V0.x.y]` 条目对应一个 git 标签 `v0.x.y`（小写 v）与一个 GitHub Release，三者名称一致。
 > 版本号的唯一真实来源是本文件最顶部的条目；README 徽章、AGENT.md 测试计数须与之同步。
 
+## [V0.7.0] - 2026-12-21
+
+### 🚀 独立拆分 `dsh-xiangqi` 插件仓库 + 大刀阔斧重构网页端服务商与模型配置
+
+- **DSH 插件独立仓库拆分**：将原 `dsh-plugin/` 目录正式迁移至独立仓库 [zoushuling/dsh-xiangqi](https://github.com/zoushuling/dsh-xiangqi)（内聚 `lib/engine.js` 与 `lib/personas.js`，零跨仓依赖，支持 `dsh plugin add` / npm / GitHub 一键安装）。本仓库后续定位为**免安装网页在线试玩版**。
+- **类 Antigravity / DSH 统一服务商账号池（`settings.providers`）**：
+  - 新增「🔑 服务商与模型」设置页签：只需选服务商 → 粘贴一次 API Key → 一键探测可用模型，对弈与观战槽位自动复用，无需反复填三次 Base URL 和 Key。
+  - 支持从旧版 `localStorage`（`settings.llm.{human,red,black}`）自动无痛迁移。
+- **28 项官方 API、编程套餐与中转大站预设 + 多协议适配**：
+  - 新增 OpenCode Go（OpenAI 与 Anthropic 双入口）、Anthropic Claude（原生 `/v1/messages` + `tool_use` + SSE + `thinking.budget_tokens` + 浏览器直连 CORS 头）、Google Gemini、xAI Grok、Mistral、Groq、火山方舟、MiniMax、阶跃星辰、小米 MiMo、腾讯混元、讯飞星火、百度千帆、OpenRouter、硅基流动、Together、Fireworks、DeepInfra、302.AI、DMXAPI、One-API / New-API 等。
+- **自动模型探测（`probeProvider`）与思考能力识别（`detectModelCapabilities`）**：
+  - 自动请求 `/models` 并过滤 `embedding/whisper/tts` 等非聊天模型；遭遇 CORS/404 时自动回退内置精选模型列表；401/403 明确提示密钥错误。
+  - 按模型族及 OpenRouter `supported_parameters` 元数据自动识别 `none` / `toggle` / `effort` / `always` 思考模式，动态启用/禁用 UI 档位按钮（新增 `on` 与 `xhigh` 极高档）。
+- **测试**：新增 `tests/test_providers.js`（29 项）并更新 CI，移除原仓旧 `dsh-plugin/` 实现 → 共 **425 项测试全绿**。
+
 ## [V0.6.0] - 2026-12-21
 
 ### 🧩 新增正式版 DSH 插件 `dsh-xiangqi`（纯模型对弈、机机对战与人设卡集成）

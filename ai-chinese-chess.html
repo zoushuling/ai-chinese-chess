@@ -388,6 +388,88 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
 
 .hidden { display: none !important; }
 
+/* ---------- 服务商与模型池（V0.7.0） ---------- */
+.prov-layout {
+  display: grid; grid-template-columns: 225px minmax(0, 1fr); gap: 14px;
+  min-height: 360px; margin-top: 8px;
+}
+.prov-sidebar {
+  display: flex; flex-direction: column;
+  border: 1px solid rgba(255,255,255,.12); border-radius: 10px;
+  background: rgba(0,0,0,.18); overflow: hidden;
+}
+.prov-sidebar-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,.1);
+  font-size: 12px; font-weight: 700; color: var(--accent);
+}
+.prov-sidebar-head button, #btnProbeProvider, #btnProbeHuman, #btnProbeRed, #btnProbeBlack, .stab {
+  white-space: nowrap; flex-shrink: 0;
+}
+.prov-list {
+  flex: 1; max-height: 360px; overflow-y: auto; padding: 6px;
+}
+.prov-group-title {
+  font-size: 11px; color: var(--muted); padding: 6px 8px 3px; font-weight: 700;
+}
+.prov-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 6px 8px; border-radius: 7px; cursor: pointer; font-size: 12px;
+  margin-bottom: 2px; transition: background .12s;
+}
+.prov-item:hover { background: rgba(255,255,255,.07); }
+.prov-item.active { background: rgba(242,193,78,.18); outline: 1px solid var(--accent); }
+.prov-item-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prov-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: rgba(255,255,255,.18); }
+.prov-dot.on { background: #4ade80; box-shadow: 0 0 6px rgba(74,222,128,.6); }
+.prov-count { font-size: 10px; color: var(--muted); flex-shrink: 0; }
+.prov-detail {
+  border: 1px solid rgba(255,255,255,.12); border-radius: 10px;
+  padding: 12px 16px; background: rgba(0,0,0,.16); min-width: 0;
+}
+.prov-detail .row label { width: 72px; }
+.prov-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.prov-badge, .cap-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  border: 1px solid rgba(242,193,78,.45); background: rgba(242,193,78,.12);
+  color: var(--accent); flex-shrink: 0; white-space: nowrap;
+}
+.cap-badge.is-std { border-color: rgba(255,255,255,.22); background: rgba(255,255,255,.07); color: var(--muted); }
+.cap-badge.is-think { border-color: rgba(110,231,183,.5); background: rgba(16,185,129,.14); color: #86efac; }
+.prov-adv {
+  margin: 8px 0; border: 1px dashed rgba(255,255,255,.15); border-radius: 8px;
+  padding: 6px 10px; font-size: 12px;
+}
+.prov-adv > summary { cursor: pointer; color: var(--muted); font-size: 12px; user-select: none; }
+.prov-models-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin: 12px 0 6px; font-size: 12px; font-weight: 700;
+}
+.prov-models-head > span { white-space: nowrap; }
+.prov-models-head input {
+  width: 190px; padding: 4px 8px; border-radius: 6px;
+  border: 1px solid rgba(255,255,255,.18); background: rgba(0,0,0,.25);
+  color: var(--text); font-size: 12px;
+}
+.prov-model-chips {
+  display: flex; flex-wrap: wrap; gap: 6px; max-height: 175px; overflow-y: auto;
+  padding: 6px; border: 1px solid rgba(255,255,255,.09); border-radius: 8px;
+  background: rgba(0,0,0,.2);
+}
+.m-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 9px; border-radius: 999px; font-size: 11px;
+  border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.05);
+  color: var(--text);
+}
+.m-chip .m-tag { font-size: 10px; color: #86efac; }
+.m-chip.is-std .m-tag { color: var(--muted); }
+.radio-row label.is-disabled { opacity: .35; cursor: not-allowed; }
+@media (max-width: 720px) {
+  .prov-layout { grid-template-columns: 1fr; }
+}
+
 /* ---------- 响应式 ---------- */
 @media (max-width: 900px) {
   #main { flex-direction: column; overflow-y: auto; }
@@ -467,11 +549,12 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
       <div class="modal-title">📖 玩法说明</div>
       <div class="modal-body">
         <div class="hint">
+          <p style="margin:0 0 8px;">💡 <b>说明</b>：本网页端为<b>免安装在线试玩版</b>；完整 DSH 插件（纯模型原生推理、双会话机机对战、交互式 SVG 棋盘与 <code>dsh-soul-md</code> 人设卡生态）已独立维护于 <a href="https://github.com/zoushuling/dsh-xiangqi" target="_blank" rel="noopener" style="color:var(--accent)">github.com/zoushuling/dsh-xiangqi</a>。</p>
           <p style="margin:0 0 8px;">🎮 <b>基本玩法</b>：点击己方棋子（绿色高亮并显示落点提示），再点击目标位置走子；红方先手。</p>
           <p style="margin:0 0 8px;">🤖 <b>人机对战</b>：右上角 ⚙️ 设置 可选择对手人设、玩家执子、AI 棋力、悔棋次数。</p>
           <p style="margin:0 0 8px;">💬 <b>AI 聊天</b>：右侧面板可自由聊天，或使用「分析局面 / 给我提示 / 嘲讽我 / 复盘」快捷指令。</p>
           <p style="margin:0 0 8px;">🎬 <b>AI 观战</b>：顶栏切换到「AI 观战」，看两位 AI 按不同人设对弈并实时解说。</p>
-          <p style="margin:0 0 8px;">🔑 <b>API Key</b>：AI 聊天与"有风格"的走子需要在 ⚙️ 设置 中配置 OpenAI 兼容 API Key（仅保存在本机浏览器）。<b>不配置也能玩</b>，AI 会降级为本地引擎。</p>
+          <p style="margin:0 0 8px;">🔑 <b>API Key</b>：在 ⚙️ 设置 →「🔑 服务商与模型」只需填一次 API Key 并点击「探测模型」，即可自动拉取可用模型与思考强度能力（仅保存在本机浏览器）。<b>不配置也能玩</b>，AI 会降级为本地引擎。</p>
           <p style="margin:0;">⚠️ <b>提示</b>：若双击本文件后 API 调用失败，可能是浏览器对 file:// 页面的跨域限制，请更换支持 CORS 的服务商，或使用「启动游戏.bat」本地服务器方式。</p>
         </div>
       </div>
@@ -495,12 +578,13 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
 
   <!-- ======== 设置弹窗 ======== -->
   <div id="modalSettings" class="modal hidden">
-    <div class="modal-box">
+    <div class="modal-box wide">
       <div class="modal-title">⚙️ 设置</div>
       <div class="modal-body">
         <!-- ======== 页签栏 ======== -->
         <div class="settings-tabs" id="settingsTabs">
           <button type="button" class="stab active" data-pane="general">一般设置</button>
+          <button type="button" class="stab" data-pane="providers">🔑 服务商与模型</button>
           <button type="button" class="stab" data-pane="human">对弈LLM设置</button>
           <button type="button" class="stab" data-pane="spectate">观战LLM设置</button>
           <button type="button" class="stab" data-pane="logs">📜 日志</button>
@@ -670,6 +754,65 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
           </fieldset>
         </div>
 
+        <!-- ======== 服务商与模型池（Antigravity / DSH 风格：填一次 Key，自动探测模型与思考能力） ======== -->
+        <div class="settings-pane hidden" id="paneProviders">
+          <div class="hint" style="margin-top:0;">
+            只需选服务商 → 填 API Key → 点击「探测可用模型」。已配置的服务商可在「对弈 LLM」与「观战 LLM」中直接下拉选用，无需重复填写 Key。
+          </div>
+          <div class="prov-layout">
+            <div class="prov-sidebar">
+              <div class="prov-sidebar-head">
+                <span>服务商列表</span>
+                <button type="button" id="btnAddCustomProvider" class="mini">+ 自定义</button>
+              </div>
+              <div id="providerList" class="prov-list"></div>
+            </div>
+            <div class="prov-detail">
+              <div class="prov-detail-head">
+                <b id="provDetailTitle">OpenCode Go</b>
+                <span id="provDetailProto" class="prov-badge">openai</span>
+              </div>
+              <div id="provDetailHint" class="hint" style="margin:2px 0 8px;"></div>
+              <div class="row" id="provCustomNameRow" style="display:none;">
+                <label>名称</label>
+                <input id="provName" type="text" placeholder="例如：我的中转站">
+              </div>
+              <div class="row">
+                <label>API Key</label>
+                <input id="provApiKey" type="password" placeholder="粘贴 API Key（仅存本机浏览器）">
+                <button type="button" id="btnProbeProvider" class="mini primary">🔍 探测模型</button>
+              </div>
+              <div class="row">
+                <label></label>
+                <span id="provProbeStatus" class="hint" style="margin:0;"></span>
+              </div>
+              <details class="prov-adv" id="provAdvBox">
+                <summary>高级选项（接口地址 Base URL / 协议类型）</summary>
+                <div class="row">
+                  <label>Base URL</label>
+                  <input id="provBaseUrl" type="text" placeholder="https://api.xxx.com/v1">
+                </div>
+                <div class="row">
+                  <label>协议类型</label>
+                  <select id="provProtocol">
+                    <option value="openai">OpenAI 兼容 (/chat/completions)</option>
+                    <option value="anthropic">Anthropic 原生 (/messages)</option>
+                  </select>
+                </div>
+                <div class="row" id="provDeleteRow" style="display:none;">
+                  <label></label>
+                  <button type="button" id="btnDeleteCustomProvider" class="mini danger">🗑 删除此自定义服务商</button>
+                </div>
+              </details>
+              <div class="prov-models-head">
+                <span>可用模型 <small id="provModelsCount" class="hint"></small></span>
+                <input id="provModelFilter" type="text" placeholder="筛选模型名…">
+              </div>
+              <div id="provModelChips" class="prov-model-chips"></div>
+            </div>
+          </div>
+        </div>
+
         <!-- ======== 对弈 LLM 设置（人机对手） ======== -->
         <div class="settings-pane hidden" id="paneHuman">
           <fieldset id="llmGroupHuman">
@@ -677,18 +820,20 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
             <div class="row">
               <label>服务商</label>
               <select id="setHumanProvider"></select>
+              <button type="button" id="btnProbeHuman" class="mini" title="拉取该服务商最新可用模型">🔍 探测</button>
             </div>
             <div class="row">
-              <label>Base URL</label>
-              <input id="setHumanBaseUrl" type="text" placeholder="https://api.xxx.com/v1">
+              <label>选择模型</label>
+              <select id="setHumanModelSelect"></select>
             </div>
             <div class="row">
-              <label>模型</label>
-              <input id="setHumanModel" type="text" placeholder="model-name">
+              <label>模型 ID</label>
+              <input id="setHumanModel" type="text" placeholder="可从上方下拉选择，也可直接手填">
             </div>
             <div class="row">
-              <label>API Key</label>
-              <input id="setHumanApiKey" type="password" placeholder="sk-...">
+              <label>模型能力</label>
+              <span id="capBadgeHuman" class="cap-badge">⚡ 标准</span>
+              <span id="capNoteHuman" class="hint" style="margin:0;"></span>
             </div>
             <div class="row">
               <label>函数调用</label>
@@ -709,21 +854,34 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
               <span class="hint">本地提示词脚手架：规定模型的推演步骤与每步字数，思考要点不展示。任何模型可用，几乎不增加等待</span>
             </div>
             <div class="row">
-              <label>推理模型</label>
+              <label>思考强度</label>
               <div class="radio-row" id="setHumanReasoning">
                 <label><input type="radio" id="setHumanReasoningOff" name="setHumanReasoning" value="off" checked>关闭</label>
+                <label><input type="radio" id="setHumanReasoningOn" name="setHumanReasoning" value="on">开启</label>
                 <label><input type="radio" id="setHumanReasoningLow" name="setHumanReasoning" value="low">低</label>
                 <label><input type="radio" id="setHumanReasoningMedium" name="setHumanReasoning" value="medium">中</label>
                 <label><input type="radio" id="setHumanReasoningHigh" name="setHumanReasoning" value="high">高</label>
+                <label><input type="radio" id="setHumanReasoningXhigh" name="setHumanReasoning" value="xhigh">极高</label>
               </div>
             </div>
             <div class="row">
               <label></label>
-              <span class="hint">调用服务商原生思考能力（reasoning_content），需模型本身支持；思考结构与时长由服务商决定，等待明显变长</span>
+              <span class="hint">自动匹配当前模型支持的原生思考档位；关闭或选标准模型时不会下发思考参数</span>
             </div>
+            <details class="prov-adv">
+              <summary>高级覆盖（留空则自动复用「服务商与模型」池配置）</summary>
+              <div class="row">
+                <label>Base URL</label>
+                <input id="setHumanBaseUrl" type="text" placeholder="留空复用服务商池">
+              </div>
+              <div class="row">
+                <label>API Key</label>
+                <input id="setHumanApiKey" type="password" placeholder="留空复用服务商池">
+              </div>
+            </details>
             <div class="row">
               <label></label>
-              <span id="fcWarnHuman" class="fc-warn hidden">⚠️ 该模型（o 系列 / reasoner）不支持函数调用，走子将自动降级为 JSON 模式</span>
+              <span id="fcWarnHuman" class="fc-warn hidden">⚠️ 该模型不支持或不稳定支持函数调用，走子将自动降级为 JSON 模式</span>
             </div>
             <div class="row">
               <label></label>
@@ -743,18 +901,20 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
             <div class="row">
               <label>服务商</label>
               <select id="setRedProvider"></select>
+              <button type="button" id="btnProbeRed" class="mini" title="拉取该服务商最新可用模型">🔍 探测</button>
             </div>
             <div class="row">
-              <label>Base URL</label>
-              <input id="setRedBaseUrl" type="text" placeholder="https://api.xxx.com/v1">
+              <label>选择模型</label>
+              <select id="setRedModelSelect"></select>
             </div>
             <div class="row">
-              <label>模型</label>
-              <input id="setRedModel" type="text" placeholder="model-name">
+              <label>模型 ID</label>
+              <input id="setRedModel" type="text" placeholder="可从上方下拉选择，也可直接手填">
             </div>
             <div class="row">
-              <label>API Key</label>
-              <input id="setRedApiKey" type="password" placeholder="sk-...">
+              <label>模型能力</label>
+              <span id="capBadgeRed" class="cap-badge">⚡ 标准</span>
+              <span id="capNoteRed" class="hint" style="margin:0;"></span>
             </div>
             <div class="row">
               <label>函数调用</label>
@@ -775,21 +935,34 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
               <span class="hint">本地提示词脚手架：规定模型的推演步骤与每步字数，思考要点不展示。任何模型可用，几乎不增加等待</span>
             </div>
             <div class="row">
-              <label>推理模型</label>
+              <label>思考强度</label>
               <div class="radio-row" id="setRedReasoning">
                 <label><input type="radio" id="setRedReasoningOff" name="setRedReasoning" value="off" checked>关闭</label>
+                <label><input type="radio" id="setRedReasoningOn" name="setRedReasoning" value="on">开启</label>
                 <label><input type="radio" id="setRedReasoningLow" name="setRedReasoning" value="low">低</label>
                 <label><input type="radio" id="setRedReasoningMedium" name="setRedReasoning" value="medium">中</label>
                 <label><input type="radio" id="setRedReasoningHigh" name="setRedReasoning" value="high">高</label>
+                <label><input type="radio" id="setRedReasoningXhigh" name="setRedReasoning" value="xhigh">极高</label>
               </div>
             </div>
             <div class="row">
               <label></label>
-              <span class="hint">调用服务商原生思考能力（reasoning_content），需模型本身支持；思考结构与时长由服务商决定，等待明显变长</span>
+              <span class="hint">自动匹配当前模型支持的原生思考档位；关闭或选标准模型时不会下发思考参数</span>
             </div>
+            <details class="prov-adv">
+              <summary>高级覆盖（留空则自动复用「服务商与模型」池配置）</summary>
+              <div class="row">
+                <label>Base URL</label>
+                <input id="setRedBaseUrl" type="text" placeholder="留空复用服务商池">
+              </div>
+              <div class="row">
+                <label>API Key</label>
+                <input id="setRedApiKey" type="password" placeholder="留空复用服务商池">
+              </div>
+            </details>
             <div class="row">
               <label></label>
-              <span id="fcWarnRed" class="fc-warn hidden">⚠️ 该模型（o 系列 / reasoner）不支持函数调用，走子将自动降级为 JSON 模式</span>
+              <span id="fcWarnRed" class="fc-warn hidden">⚠️ 该模型不支持或不稳定支持函数调用，走子将自动降级为 JSON 模式</span>
             </div>
             <div class="row">
               <label></label>
@@ -805,18 +978,20 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
             <div class="row">
               <label>服务商</label>
               <select id="setBlackProvider"></select>
+              <button type="button" id="btnProbeBlack" class="mini" title="拉取该服务商最新可用模型">🔍 探测</button>
             </div>
             <div class="row">
-              <label>Base URL</label>
-              <input id="setBlackBaseUrl" type="text" placeholder="https://api.xxx.com/v1">
+              <label>选择模型</label>
+              <select id="setBlackModelSelect"></select>
             </div>
             <div class="row">
-              <label>模型</label>
-              <input id="setBlackModel" type="text" placeholder="model-name">
+              <label>模型 ID</label>
+              <input id="setBlackModel" type="text" placeholder="可从上方下拉选择，也可直接手填">
             </div>
             <div class="row">
-              <label>API Key</label>
-              <input id="setBlackApiKey" type="password" placeholder="sk-...">
+              <label>模型能力</label>
+              <span id="capBadgeBlack" class="cap-badge">⚡ 标准</span>
+              <span id="capNoteBlack" class="hint" style="margin:0;"></span>
             </div>
             <div class="row">
               <label>函数调用</label>
@@ -837,21 +1012,34 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
               <span class="hint">本地提示词脚手架：规定模型的推演步骤与每步字数，思考要点不展示。任何模型可用，几乎不增加等待</span>
             </div>
             <div class="row">
-              <label>推理模型</label>
+              <label>思考强度</label>
               <div class="radio-row" id="setBlackReasoning">
                 <label><input type="radio" id="setBlackReasoningOff" name="setBlackReasoning" value="off" checked>关闭</label>
+                <label><input type="radio" id="setBlackReasoningOn" name="setBlackReasoning" value="on">开启</label>
                 <label><input type="radio" id="setBlackReasoningLow" name="setBlackReasoning" value="low">低</label>
                 <label><input type="radio" id="setBlackReasoningMedium" name="setBlackReasoning" value="medium">中</label>
                 <label><input type="radio" id="setBlackReasoningHigh" name="setBlackReasoning" value="high">高</label>
+                <label><input type="radio" id="setBlackReasoningXhigh" name="setBlackReasoning" value="xhigh">极高</label>
               </div>
             </div>
             <div class="row">
               <label></label>
-              <span class="hint">调用服务商原生思考能力（reasoning_content），需模型本身支持；思考结构与时长由服务商决定，等待明显变长</span>
+              <span class="hint">自动匹配当前模型支持的原生思考档位；关闭或选标准模型时不会下发思考参数</span>
             </div>
+            <details class="prov-adv">
+              <summary>高级覆盖（留空则自动复用「服务商与模型」池配置）</summary>
+              <div class="row">
+                <label>Base URL</label>
+                <input id="setBlackBaseUrl" type="text" placeholder="留空复用服务商池">
+              </div>
+              <div class="row">
+                <label>API Key</label>
+                <input id="setBlackApiKey" type="password" placeholder="留空复用服务商池">
+              </div>
+            </details>
             <div class="row">
               <label></label>
-              <span id="fcWarnBlack" class="fc-warn hidden">⚠️ 该模型（o 系列 / reasoner）不支持函数调用，走子将自动降级为 JSON 模式</span>
+              <span id="fcWarnBlack" class="fc-warn hidden">⚠️ 该模型不支持或不稳定支持函数调用，走子将自动降级为 JSON 模式</span>
             </div>
             <div class="row">
               <label></label>
@@ -2550,68 +2738,525 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
   </script>
     <script>
 /* ============================================================
- * llm.js — OpenAI 兼容 API 客户端（纯前端直连）
- * 支持流式 SSE 输出、JSON 提取、Function Calling（tools）、连接测试
- * 配置来源：AppSettings（localStorage）的 llm.{human,red,black} 三组
- *   human = 人机对战（玩家对手）  red/black = 观战模式红/黑 AI
- * 对外接口：
- *   LLMClient.request(messages, opts)        返回 content 文本（流式/非流式）
- *   LLMClient.requestFull(messages, opts)    非流式，返回 {content, toolCalls, raw}
- *   LLMClient.extractJSON(text)              降级用的 JSON 提取
- *   LLMClient.getConfig(profile)             读取某组配置（缺省 human）
- *   LLMClient.fcEnabled(profile)             该组是否配置完整且开启 FC
- * opts.profile：'human' | 'red' | 'black'（缺省 'human'）
+ * llm.js — 多协议 LLM API 客户端（纯前端直连）
+ * 支持：
+ *   1. OpenAI 兼容协议 & Anthropic Messages 原生协议（自动转换 messages/tools/SSE）
+ *   2. 统一服务商账号池（settings.providers）+ 槽位级覆盖（human/red/black）
+ *   3. 27+ 国内外官方 API、编程套餐（含 OpenCode Go）与主流中转大站预设
+ *   4. 填 Key 自动探测模型列表（probeProvider）+ 非聊天模型过滤 + CORS/404 优雅回退
+ *   5. 模型思考能力自动识别（detectModelCapabilities）+ 按模型族分派原生思考参数
  * ============================================================ */
 (function (global) {
   'use strict';
 
+  const GROUP_LABELS = {
+    featured: '热门与编程套餐',
+    global: '国际官方 API',
+    china: '国内官方 API',
+    relay: '聚合与中转大站',
+    custom: '自定义接入',
+  };
+
   const PROVIDERS = [
-    { id: 'openai', name: 'OpenAI', baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
-    { id: 'deepseek', name: 'DeepSeek', baseUrl: 'https://api.deepseek.com/v1', model: 'deepseek-chat' },
-    { id: 'glm', name: '智谱 GLM', baseUrl: 'https://open.bigmodel.cn/api/paas/v4', model: 'glm-4-flash' },
-    { id: 'qwen', name: '通义千问', baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1', model: 'qwen-plus' },
-    { id: 'kimi', name: 'Moonshot Kimi', baseUrl: 'https://api.moonshot.cn/v1', model: 'moonshot-v1-8k' },
-    { id: 'custom', name: '自定义', baseUrl: '', model: '' },
+    // ── 热门与编程套餐 ──
+    {
+      id: 'opencode-go',
+      name: 'OpenCode Go (OpenAI)',
+      group: 'featured',
+      protocol: 'openai',
+      baseUrl: 'https://opencode.ai/zen/go/v1',
+      model: 'deepseek-v4-flash',
+      models: ['deepseek-v4-flash', 'deepseek-v4-pro', 'glm-5', 'kimi-k2.5', 'minimax-m2.5'],
+      hint: 'OpenCode Go 订阅 OpenAI 兼容入口，填写 Go API Key 后可自动探测可用模型。',
+    },
+    {
+      id: 'opencode-go-anthropic',
+      name: 'OpenCode Go (Anthropic)',
+      group: 'featured',
+      protocol: 'anthropic',
+      baseUrl: 'https://opencode.ai/inference/go/anthropic/v1',
+      model: 'deepseek-v4-flash',
+      models: ['deepseek-v4-flash', 'deepseek-v4-pro', 'glm-5', 'kimi-k2.5', 'minimax-m2.5'],
+      hint: 'OpenCode Go 原生 Anthropic 协议入口（/v1/messages），适合需要原生思考块时选用。',
+    },
+    {
+      id: 'deepseek',
+      name: 'DeepSeek 官方',
+      group: 'featured',
+      protocol: 'openai',
+      baseUrl: 'https://api.deepseek.com/v1',
+      model: 'deepseek-chat',
+      models: ['deepseek-chat', 'deepseek-reasoner', 'deepseek-v3.2', 'deepseek-v4-flash', 'deepseek-v4-pro'],
+      hint: 'DeepSeek 官方开放平台，deepseek-reasoner 为内建思考链模型。',
+    },
+
+    // ── 国际官方 API ──
+    {
+      id: 'openai',
+      name: 'OpenAI',
+      group: 'global',
+      protocol: 'openai',
+      baseUrl: 'https://api.openai.com/v1',
+      model: 'gpt-4o-mini',
+      models: ['gpt-5', 'gpt-5-mini', 'gpt-4.1', 'gpt-4.1-mini', 'gpt-4o', 'gpt-4o-mini', 'o3', 'o3-mini', 'o4-mini', 'o1-mini'],
+      hint: 'OpenAI 官方接口；o 系列与 GPT-5 支持 reasoning_effort 多档思考。',
+    },
+    {
+      id: 'anthropic',
+      name: 'Anthropic Claude',
+      group: 'global',
+      protocol: 'anthropic',
+      baseUrl: 'https://api.anthropic.com/v1',
+      model: 'claude-sonnet-4-20250514',
+      models: ['claude-opus-4-20250514', 'claude-sonnet-4-20250514', 'claude-3-7-sonnet-20250219', 'claude-3-5-haiku-20241022'],
+      hint: '原生 Anthropic /v1/messages 协议（浏览器直连自动附带 CORS 头）。',
+    },
+    {
+      id: 'gemini',
+      name: 'Google Gemini',
+      group: 'global',
+      protocol: 'openai',
+      baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+      model: 'gemini-2.5-flash',
+      models: ['gemini-2.5-pro', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'],
+      hint: 'Google AI Studio OpenAI 兼容入口，Gemini 2.5+ 支持多档思考强度。',
+    },
+    {
+      id: 'xai',
+      name: 'xAI Grok',
+      group: 'global',
+      protocol: 'openai',
+      baseUrl: 'https://api.x.ai/v1',
+      model: 'grok-3-mini',
+      models: ['grok-4', 'grok-3', 'grok-3-mini', 'grok-3-fast'],
+      hint: 'xAI 官方接口，grok-3-mini / grok-4 支持思考强度调节。',
+    },
+    {
+      id: 'mistral',
+      name: 'Mistral AI',
+      group: 'global',
+      protocol: 'openai',
+      baseUrl: 'https://api.mistral.ai/v1',
+      model: 'mistral-small-latest',
+      models: ['mistral-large-latest', 'mistral-medium-latest', 'mistral-small-latest', 'magistral-medium-latest'],
+      hint: 'Mistral 官方 OpenAI 兼容接口。',
+    },
+    {
+      id: 'groq',
+      name: 'Groq',
+      group: 'global',
+      protocol: 'openai',
+      baseUrl: 'https://api.groq.com/openai/v1',
+      model: 'llama-3.3-70b-versatile',
+      models: ['llama-3.3-70b-versatile', 'qwen/qwen3-32b', 'deepseek-r1-distill-llama-70b', 'openai/gpt-oss-120b'],
+      hint: '超高速推理云平台，低延迟适合快节奏对弈与观战。',
+    },
+
+    // ── 国内官方 API ──
+    {
+      id: 'qwen',
+      name: '阿里云百炼 / 通义千问',
+      group: 'china',
+      protocol: 'openai',
+      baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
+      model: 'qwen-plus',
+      models: ['qwen3-235b-a22b', 'qwen3-32b', 'qwen-plus', 'qwen-max', 'qwen-turbo', 'qwq-plus'],
+      hint: '通义千问 OpenAI 兼容模式，Qwen3 系列支持 enable_thinking 开关思考。',
+    },
+    {
+      id: 'glm',
+      name: '智谱 BigModel (GLM)',
+      group: 'china',
+      protocol: 'openai',
+      baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
+      model: 'glm-4.5',
+      models: ['glm-5', 'glm-4.6', 'glm-4.5', 'glm-4.5-air', 'glm-4-flash', 'glm-z1-flash'],
+      hint: '智谱开放平台，GLM-4.5/4.6/5 支持 thinking 开关，Z1 为思考模型。',
+    },
+    {
+      id: 'kimi',
+      name: 'Moonshot Kimi',
+      group: 'china',
+      protocol: 'openai',
+      baseUrl: 'https://api.moonshot.cn/v1',
+      model: 'kimi-k2-0905-preview',
+      models: ['kimi-k2-thinking', 'kimi-k2.5', 'kimi-k2-0905-preview', 'moonshot-v1-8k', 'moonshot-v1-32k'],
+      hint: '月之暗面 Kimi 官方 API，K2 系列兼顾对话幽默感与推理能力。',
+    },
+    {
+      id: 'ark',
+      name: '火山方舟 (豆包)',
+      group: 'china',
+      protocol: 'openai',
+      baseUrl: 'https://ark.cn-beijing.volces.com/api/v3',
+      model: 'doubao-seed-1-6-250615',
+      models: ['doubao-seed-1-6-250615', 'doubao-seed-1-6-thinking-250615', 'deepseek-v3-250324', 'deepseek-r1-250528'],
+      hint: '若使用自定义接入点，可在模型框手填 ep-xxxx ID。',
+    },
+    {
+      id: 'minimax',
+      name: 'MiniMax',
+      group: 'china',
+      protocol: 'openai',
+      baseUrl: 'https://api.minimaxi.com/v1',
+      model: 'MiniMax-M2.5',
+      models: ['MiniMax-M2.5', 'MiniMax-M2.1', 'MiniMax-M1', 'MiniMax-Text-01'],
+      hint: 'MiniMax 官方 OpenAI 兼容入口，国内站点为 api.minimaxi.com。',
+    },
+    {
+      id: 'stepfun',
+      name: '阶跃星辰 StepFun',
+      group: 'china',
+      protocol: 'openai',
+      baseUrl: 'https://api.stepfun.com/v1',
+      model: 'step-2-16k',
+      models: ['step-r1-v-mini', 'step-2-16k', 'step-2-mini', 'step-1-8k'],
+      hint: '阶跃星辰开放平台。',
+    },
+    {
+      id: 'mimo',
+      name: '小米 MiMo',
+      group: 'china',
+      protocol: 'openai',
+      baseUrl: 'https://api.xiaomimimo.com/v1',
+      model: 'mimo-v2-flash',
+      models: ['mimo-v2-flash', 'mimo-v2-pro', 'mimo-7b-rl'],
+      hint: '小米 MiMo 开放平台，可复用同一个 Key。',
+    },
+    {
+      id: 'hunyuan',
+      name: '腾讯混元',
+      group: 'china',
+      protocol: 'openai',
+      baseUrl: 'https://api.hunyuan.cloud.tencent.com/v1',
+      model: 'hunyuan-turbos-latest',
+      models: ['hunyuan-t1-latest', 'hunyuan-turbos-latest', 'hunyuan-standard'],
+      hint: '腾讯混元 OpenAI 兼容接口，hunyuan-t1 为思考模型。',
+    },
+    {
+      id: 'spark',
+      name: '讯飞星火',
+      group: 'china',
+      protocol: 'openai',
+      baseUrl: 'https://spark-api-open.xf-yun.com/v1',
+      model: 'generalv3.5',
+      models: ['x1', '4.0Ultra', 'generalv3.5', 'lite'],
+      hint: '讯飞星火 OpenAI 兼容接口，Key 为 APIPassword。',
+    },
+    {
+      id: 'qianfan',
+      name: '百度千帆',
+      group: 'china',
+      protocol: 'openai',
+      baseUrl: 'https://qianfan.baidubce.com/v2',
+      model: 'ernie-4.5-turbo-128k',
+      models: ['ernie-x1-turbo-32k', 'ernie-4.5-turbo-128k', 'deepseek-v3', 'deepseek-r1'],
+      hint: '百度智能云千帆 V2 接口（Bearer bce-v3/...）。',
+    },
+
+    // ── 聚合与中转大站 ──
+    {
+      id: 'openrouter',
+      name: 'OpenRouter',
+      group: 'relay',
+      protocol: 'openai',
+      baseUrl: 'https://openrouter.ai/api/v1',
+      model: 'deepseek/deepseek-chat-v3-0324',
+      models: [
+        'deepseek/deepseek-chat-v3-0324',
+        'deepseek/deepseek-r1',
+        'anthropic/claude-sonnet-4',
+        'openai/gpt-4.1-mini',
+        'openai/o4-mini',
+        'google/gemini-2.5-flash',
+        'qwen/qwen3-235b-a22b',
+      ],
+      hint: '全球最大聚合网关，探测模型时自动读取 supported_parameters 识别思考能力。',
+    },
+    {
+      id: 'siliconflow',
+      name: '硅基流动 SiliconFlow',
+      group: 'relay',
+      protocol: 'openai',
+      baseUrl: 'https://api.siliconflow.cn/v1',
+      model: 'deepseek-ai/DeepSeek-V3',
+      models: [
+        'deepseek-ai/DeepSeek-V3',
+        'deepseek-ai/DeepSeek-R1',
+        'Qwen/Qwen3-235B-A22B',
+        'Qwen/Qwen3-32B',
+        'zai-org/GLM-4.5',
+      ],
+      hint: '国内高速开源模型聚合平台，支持绝大多数国产开源与推理模型。',
+    },
+    {
+      id: 'together',
+      name: 'Together AI',
+      group: 'relay',
+      protocol: 'openai',
+      baseUrl: 'https://api.together.xyz/v1',
+      model: 'deepseek-ai/DeepSeek-V3',
+      models: ['deepseek-ai/DeepSeek-V3', 'deepseek-ai/DeepSeek-R1', 'Qwen/Qwen3-235B-A22B-fp8-tput'],
+      hint: '海外开源模型推理聚合站。',
+    },
+    {
+      id: 'fireworks',
+      name: 'Fireworks AI',
+      group: 'relay',
+      protocol: 'openai',
+      baseUrl: 'https://api.fireworks.ai/inference/v1',
+      model: 'accounts/fireworks/models/deepseek-v3',
+      models: ['accounts/fireworks/models/deepseek-v3', 'accounts/fireworks/models/deepseek-r1', 'accounts/fireworks/models/qwen3-235b-a22b'],
+      hint: '低延迟开源模型 API 平台。',
+    },
+    {
+      id: 'deepinfra',
+      name: 'DeepInfra',
+      group: 'relay',
+      protocol: 'openai',
+      baseUrl: 'https://api.deepinfra.com/v1/openai',
+      model: 'deepseek-ai/DeepSeek-V3',
+      models: ['deepseek-ai/DeepSeek-V3', 'deepseek-ai/DeepSeek-R1', 'Qwen/Qwen3-235B-A22B'],
+      hint: '性价比高的海外模型托管中转平台。',
+    },
+    {
+      id: '302ai',
+      name: '302.AI',
+      group: 'relay',
+      protocol: 'openai',
+      baseUrl: 'https://api.302.ai/v1',
+      model: 'deepseek-chat',
+      models: ['deepseek-chat', 'deepseek-reasoner', 'gpt-4o-mini', 'claude-sonnet-4-20250514', 'gemini-2.5-flash'],
+      hint: '常用全模型聚合中转站，填 Key 后可一键探测可用模型。',
+    },
+    {
+      id: 'dmxapi',
+      name: 'DMXAPI',
+      group: 'relay',
+      protocol: 'openai',
+      baseUrl: 'https://www.dmxapi.cn/v1',
+      model: 'gpt-4o-mini',
+      models: ['gpt-4o-mini', 'deepseek-chat', 'deepseek-reasoner', 'claude-sonnet-4-20250514', 'gemini-2.5-flash'],
+      hint: '国内多模型中转聚合站。',
+    },
+    {
+      id: 'oneapi',
+      name: 'One-API / New-API 中转',
+      group: 'relay',
+      protocol: 'openai',
+      baseUrl: '',
+      model: '',
+      models: [],
+      hint: '自建或第三方 One-API / New-API 网关，在高级选项填写网关 Base URL（如 https://your-host/v1）。',
+    },
+
+    // ── 自定义 ──
+    {
+      id: 'custom',
+      name: '自定义接入',
+      group: 'custom',
+      protocol: 'openai',
+      baseUrl: '',
+      model: '',
+      models: [],
+      hint: '任意兼容 OpenAI Chat Completions 或 Anthropic Messages 的接口地址。',
+    },
   ];
 
   const PROFILE_KEYS = ['human', 'red', 'black'];
+  const NON_CHAT_MODEL_RE = /(embedding|embed|rerank|whisper|tts|audio|speech|dall-e|imagen|flux|stable-diffusion|moderation|bge-|text-embedding|sora|veo|midjourney)/i;
 
+  function findProviderPreset(id) {
+    return PROVIDERS.find(p => p.id === id) || null;
+  }
+
+  /**
+   * 合并获取指定槽位的有效 LLM 配置：
+   *   优先级：槽位自身非空字段 > settings.providers[slot.provider] 服务商池 > 预设默认值
+   * 兼容老版 AppSettings（仅含 settings.llm.{human,red,black}）与新版统一账号池。
+   */
   function getConfig(profile) {
     const s = (global.AppSettings && global.AppSettings.get()) || {};
     const groups = (s.llm && typeof s.llm === 'object') ? s.llm : {};
+    const pool = (s.providers && typeof s.providers === 'object') ? s.providers : {};
     const key = PROFILE_KEYS.indexOf(profile) >= 0 ? profile : 'human';
     const g = (groups[key] && typeof groups[key] === 'object') ? groups[key] : {};
+    const provId = (g.provider || '').trim() || 'openai';
+    const poolEntry = (pool[provId] && typeof pool[provId] === 'object') ? pool[provId] : null;
+    const preset = findProviderPreset(provId);
+
+    const baseUrl = ((g.baseUrl || '') || (poolEntry && poolEntry.baseUrl) || (preset && preset.baseUrl) || '').trim();
+    const apiKey = ((g.apiKey || '') || (poolEntry && poolEntry.apiKey) || '').trim();
+    const protocol = (g.protocol === 'anthropic' || g.protocol === 'openai')
+      ? g.protocol
+      : (poolEntry && (poolEntry.protocol === 'anthropic' || poolEntry.protocol === 'openai')
+        ? poolEntry.protocol
+        : ((preset && preset.protocol) || 'openai'));
+    const model = (g.model || '').trim();
+
     return {
-      baseUrl: (g.baseUrl || '').trim(),
-      apiKey: (g.apiKey || '').trim(),
-      model: (g.model || '').trim(),
+      provider: provId,
+      protocol,
+      baseUrl,
+      apiKey,
+      model,
       useFc: g.useFc !== false,
-      cotGuide: g.cotGuide || 'off', // 模式一：本地 CoT 引导（提示词工程）off | brief | standard | deep
-      reasoning: g.reasoning || 'off', // 模式二：推理模型参数下发 off | low | medium | high
+      cotGuide: g.cotGuide || 'off',
+      reasoning: g.reasoning || 'off',
+    };
+  }
+
+  /* ============================================================
+   * 模型思考能力自动识别（纯函数，供 UI 动态联动与单测复用）
+   * ============================================================ */
+  function detectModelCapabilities(modelId, rawMeta) {
+    const id = String(modelId || '').trim();
+    const m = id.toLowerCase();
+    const supportedParams = Array.isArray(rawMeta && rawMeta.supported_parameters)
+      ? rawMeta.supported_parameters.map(x => String(x).toLowerCase())
+      : [];
+    const metaReasoning = supportedParams.includes('reasoning') || supportedParams.includes('include_reasoning');
+
+    // 内建强制思考链（不可关闭）
+    if (/reasoner|deepseek-r1|(^|\/|-)(r1)(-|\/|$)|qwq|hunyuan-t1|ernie-x1|step-r1|doubao.*thinking/.test(m)) {
+      return {
+        id,
+        family: 'deepseek-r',
+        reasoningType: 'always',
+        reasoningLevels: ['always'],
+        supportsFc: !/deepseek-reasoner|deepseek-r1/.test(m),
+        badge: '🧠 内建思考',
+        note: '该模型原生内置思考链（默认自动思考，已自动放宽 token 上限）。',
+      };
+    }
+
+    // OpenAI o 系列 / GPT-5
+    if (/(^|[-_/])o[134](-|$)|gpt-5/.test(m)) {
+      const hasXhigh = /gpt-5|(^|[-_/])o3(-|$)/.test(m);
+      return {
+        id,
+        family: /gpt-5/.test(m) ? 'openai-gpt5' : 'openai-o',
+        reasoningType: 'effort',
+        reasoningLevels: hasXhigh ? ['off', 'low', 'medium', 'high', 'xhigh'] : ['off', 'low', 'medium', 'high'],
+        supportsFc: !/(^|[-_/])o1(-mini|-preview)?$/.test(m),
+        badge: '🧠 多档思考',
+        note: hasXhigh ? '支持低 / 中 / 高 / 极高四档 reasoning_effort 调节。' : '支持低 / 中 / 高三档 reasoning_effort 调节。',
+      };
+    }
+
+    // Anthropic Claude 3.7 / 4 / Opus / Sonnet 思考系列
+    if (/claude-(3[-.]7|4|opus-4|sonnet-4|haiku-4)/.test(m) || /claude.*(opus|sonnet).*4/.test(m)) {
+      const hasXhigh = /opus-4|claude-4-opus/.test(m);
+      return {
+        id,
+        family: 'claude-thinking',
+        reasoningType: 'effort',
+        reasoningLevels: hasXhigh ? ['off', 'low', 'medium', 'high', 'xhigh'] : ['off', 'low', 'medium', 'high'],
+        supportsFc: true,
+        badge: '🧠 多档思考',
+        note: '支持 Anthropic 原生扩展思考（budget_tokens 自动换算）。',
+      };
+    }
+
+    // Google Gemini 2.5 / 3 / 4 思考系列
+    if (/gemini-(2\.5|3|4)/.test(m)) {
+      return {
+        id,
+        family: 'gemini-thinking',
+        reasoningType: 'effort',
+        reasoningLevels: ['off', 'low', 'medium', 'high'],
+        supportsFc: true,
+        badge: '🧠 多档思考',
+        note: '支持 Gemini 思考预算调节（reasoning_effort）。',
+      };
+    }
+
+    // xAI Grok 3 mini / Grok 4
+    if (/grok-(3-mini|4)/.test(m)) {
+      return {
+        id,
+        family: 'grok-thinking',
+        reasoningType: 'effort',
+        reasoningLevels: ['off', 'low', 'medium', 'high'],
+        supportsFc: true,
+        badge: '🧠 多档思考',
+        note: '支持 Grok 推理强度（reasoning_effort）。',
+      };
+    }
+
+    // Qwen3 开关思考
+    if (/qwen3/.test(m)) {
+      return {
+        id,
+        family: 'qwen-thinking',
+        reasoningType: 'toggle',
+        reasoningLevels: ['off', 'on'],
+        supportsFc: true,
+        badge: '🧠 开关思考',
+        note: 'Qwen3 支持 enable_thinking 开关原生思考模式。',
+      };
+    }
+
+    // 智谱 GLM-4.5 / 4.6 / 5 / Z1
+    if (/glm-(4\.[56]|5|z1)/.test(m)) {
+      return {
+        id,
+        family: 'glm-thinking',
+        reasoningType: 'toggle',
+        reasoningLevels: ['off', 'on'],
+        supportsFc: true,
+        badge: '🧠 开关思考',
+        note: '智谱 GLM 支持 thinking.type=enabled 开关思考模式。',
+      };
+    }
+
+    // Kimi K2 / DeepSeek V3.2 & V4 / MiniMax M2
+    if (/kimi-k2|deepseek-v3\.2|deepseek-v4|minimax-m2/.test(m)) {
+      return {
+        id,
+        family: /kimi/.test(m) ? 'kimi-thinking' : 'deepseek-v',
+        reasoningType: 'toggle',
+        reasoningLevels: ['off', 'on'],
+        supportsFc: true,
+        badge: '🧠 开关思考',
+        note: /kimi-k2-thinking/.test(m) ? '支持 Kimi 深度思考通道。' : '支持思考模式开关（或兼容网关 effort 参数）。',
+      };
+    }
+
+    // 来自 OpenRouter 等 /models 接口的元数据识别
+    if (metaReasoning) {
+      return {
+        id,
+        family: 'standard',
+        reasoningType: 'effort',
+        reasoningLevels: ['off', 'low', 'medium', 'high'],
+        supportsFc: !supportedParams.length || supportedParams.includes('tools'),
+        badge: '🧠 多档思考',
+        note: '由服务商 /models 元数据自动识别支持思考参数。',
+      };
+    }
+
+    return {
+      id,
+      family: 'standard',
+      reasoningType: 'none',
+      reasoningLevels: ['off'],
+      supportsFc: true,
+      badge: '⚡ 标准',
+      note: '标准对话模型（无原生思考档位；如需辅助推演可开启上方「CoT 引导」）。',
     };
   }
 
   /* ============================================================
    * 模式一：本地 CoT 引导（提示词工程）
-   * —— 思考仍由模型完成，本地只提供「思考脚手架」：限定几步、每步多长、
-   *    按什么顺序推演，并要求把推演要点写进结构化字段（FC 的 thought）或
-   *    不写进正文。思考是模型输出的一部分，本地可解析、可剥离、可丢弃。
-   * —— 与模式二（推理模型）语义完全独立：
-   *      模式一 = 本地脚手架 + 模型受限输出，结构与长度本地可控；
-   *      模式二 = 供应商原生思考通道（reasoning_content），结构本地管不着。
-   *    两者可各自独立开关，也可同时开启。
    * ============================================================ */
   const COT_LEVELS = ['off', 'brief', 'standard', 'deep'];
-
-  /** 每档的步数与每步字数上限（字数越紧，思考 token 越少，延迟越低） */
   const COT_SPEC = {
     off: null,
     brief: { steps: 2, max: 12 },
     standard: { steps: 3, max: 20 },
     deep: { steps: 4, max: 30 },
   };
-
-  /** 各任务的推演步骤模板；档位步数不足则取前 N 步 */
   const COT_STEPS = {
     move: [
       '看清局面：子力对比与当前威胁',
@@ -2659,18 +3304,6 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
     ],
   };
 
-  /**
-   * 生成 CoT 引导脚手架（纯函数，便于单测）。
-   * @param {string} level off | brief | standard | deep
-   * @param {string} kind  move | analyze | taunt | good | review | undo | comment | chat
-   * @returns {string|null} 注入 prompt 的指令文本；off 或档位非法时返回 null
-   *
-   * 设计约束：
-   *   ① 关闭时返回 null——调用方据此做到 prompt 逐字节不变；
-   *   ② 思考要点要求写进 structured 字段（FC 的 thought）或"不写进正文"，
-   *      不新增面向玩家的思考展示，沿用 V0.5.1 的决策（思考不展示，防出戏）；
-   *   ③ 每步设字数上限——这是把思考 token 压到本地可控范围的主要手段。
-   */
   function buildCoTGuide(level, kind) {
     const spec = COT_SPEC[level];
     if (!spec) return null;
@@ -2682,41 +3315,49 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
     return head + '\n' + steps.map((s, i) => `${i + 1}. ${s}`).join('\n');
   }
 
-  /**
-   * 模式二：推理模型参数推断（V0.5.1，纯函数便于单测）。
-   * 语义：把思考交给供应商的原生推理通道（reasoning_content），
-   *      思考的结构、长度、步数全部由供应商决定，本地只能通过档位粗调、靠超时兜底。
-   *      与模式一（buildCoTGuide）互不干涉，可独立开关。
-   * @param {Object} o { model, reasoning }  reasoning: 'off'|'low'|'medium'|'high'
-   * @returns {{params:Object|null, omitTemp:boolean, tokenKey:string, tokenFloor:number}}
-   *   params     追加到请求体的推理参数（null = 不加任何参数）
-   *   omitTemp   true 时省略 temperature（OpenAI 推理系只接受默认值）
-   *   tokenKey   'max_tokens' | 'max_completion_tokens'（o 系只认后者）
-   *   tokenFloor 推理模型回答 token 下限（思考可能吃满上限，需放大）
-   * 关键：reasoning='off' 时返回 params:null——请求体与旧版逐字节一致。
-   */
-  const EFFORT = { low: 'low', medium: 'medium', high: 'high' };
+  /* ============================================================
+   * 模式二：推理模型参数推断（兼容 OpenAI / 国产 / Anthropic）
+   * ============================================================ */
+  const EFFORT = { on: 'medium', low: 'low', medium: 'medium', high: 'high', xhigh: 'xhigh' };
+  const ANTHROPIC_BUDGET = { on: 6144, low: 2048, medium: 6144, high: 12288, xhigh: 20480 };
+
   function inferReasoning(o) {
     const level = (o && o.reasoning) || 'off';
+    const protocol = (o && o.protocol) || 'openai';
     const out = { params: null, omitTemp: false, tokenKey: 'max_tokens', tokenFloor: 0 };
     if (level === 'off') return out;
     const model = String((o && o.model) || '').toLowerCase();
     const effort = EFFORT[level] || 'medium';
-    if (/reasoner/.test(model)) {
-      // DeepSeek reasoner：思考内建、无需参数；但回答 token 上限需放宽
+
+    // Anthropic 原生扩展思考协议
+    if (protocol === 'anthropic') {
+      const budget = ANTHROPIC_BUDGET[level] || 6144;
+      out.params = { thinking: { type: 'enabled', budget_tokens: budget } };
+      out.omitTemp = true; // Anthropic thinking 模式要求省略自定义 temperature
+      out.tokenFloor = budget + 2048;
+      return out;
+    }
+
+    if (/reasoner|deepseek-r1|qwq/.test(model)) {
       out.tokenFloor = 2048;
       return out;
     }
-    if (/qwen3/.test(model)) { out.params = { enable_thinking: true }; return out; }
-    if (/glm-4\.[56]/.test(model)) { out.params = { thinking: { type: 'enabled' } }; return out; }
-    if (/(^|[-_])o[13](-|$)|^o3|gpt-5/.test(model)) {
+    if (/qwen3/.test(model)) {
+      out.params = { enable_thinking: true };
+      return out;
+    }
+    if (/glm-(4\.[56]|5|z1)/.test(model)) {
+      out.params = { thinking: { type: 'enabled' } };
+      return out;
+    }
+    if (/(^|[-_/])o[134](-|$)|^o3|gpt-5/.test(model)) {
       out.params = { reasoning_effort: effort };
-      out.tokenKey = 'max_completion_tokens'; // o 系拒绝 max_tokens，且思考与回答共池
+      out.tokenKey = 'max_completion_tokens';
       out.tokenFloor = 4096;
       out.omitTemp = true;
       return out;
     }
-    // 兜底：OpenAI 兼容 effort（多数网关容忍未知/新模型）
+    // 兜底：OpenAI 兼容 effort（Gemini/Grok/OpenRouter 等普遍兼容）
     out.params = { reasoning_effort: effort };
     out.omitTemp = true;
     return out;
@@ -2728,28 +3369,260 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
     return !!(c.baseUrl && c.apiKey && c.model) && c.useFc;
   }
 
-  function endpoint(baseUrl) {
-    return baseUrl.replace(/\/+$/, '') + '/chat/completions';
+  function trimBase(baseUrl) {
+    return String(baseUrl || '').trim().replace(/\/+$/, '');
   }
 
-  function parseSSE(resp, onDelta) {
+  function endpointFor(baseUrl, protocol, path) {
+    const clean = trimBase(baseUrl);
+    if (path) return clean + (path.startsWith('/') ? path : '/' + path);
+    return clean + (protocol === 'anthropic' ? '/messages' : '/chat/completions');
+  }
+
+  function authHeaders(apiKey, protocol) {
+    if (protocol === 'anthropic') {
+      return {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true',
+      };
+    }
+    return {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + apiKey,
+    };
+  }
+
+  /* ============================================================
+   * 自动探测服务商可用模型（/models）
+   * ============================================================ */
+  function buildFallbackModels(preset) {
+    const list = (preset && Array.isArray(preset.models)) ? preset.models : [];
+    return list.map(id => detectModelCapabilities(id, null));
+  }
+
+  function parseModelsList(json) {
+    const arr = Array.isArray(json) ? json : (Array.isArray(json && json.data) ? json.data : (Array.isArray(json && json.models) ? json.models : []));
+    const seen = new Set();
+    const out = [];
+    for (const item of arr) {
+      const id = typeof item === 'string' ? item.trim() : String((item && (item.id || item.name)) || '').trim();
+      if (!id || seen.has(id)) continue;
+      if (NON_CHAT_MODEL_RE.test(id)) continue;
+      seen.add(id);
+      out.push(detectModelCapabilities(id, typeof item === 'object' ? item : null));
+    }
+    // 思考模型与热门前缀靠前排序，便于一眼挑出
+    out.sort((a, b) => {
+      const score = x => (x.reasoningType === 'effort' ? 3 : x.reasoningType === 'toggle' ? 2 : x.reasoningType === 'always' ? 1 : 0);
+      const ds = score(b) - score(a);
+      if (ds !== 0) return ds;
+      return a.id.localeCompare(b.id);
+    });
+    return out;
+  }
+
+  async function probeProvider(opts) {
+    opts = opts || {};
+    const preset = findProviderPreset(opts.provider);
+    const baseUrl = trimBase(opts.baseUrl || (preset && preset.baseUrl) || '');
+    const apiKey = String(opts.apiKey || '').trim();
+    const protocol = (opts.protocol === 'anthropic' || opts.protocol === 'openai')
+      ? opts.protocol
+      : ((preset && preset.protocol) || 'openai');
+    const timeoutMs = opts.timeout != null ? opts.timeout : 12000;
+    const L = global.Logger;
+    const t0 = Date.now();
+
+    if (!baseUrl) {
+      throw new Error('请先填写服务商接口地址（Base URL）');
+    }
+    if (!apiKey) {
+      throw new Error('请先填写 API Key');
+    }
+
+    const inner = new AbortController();
+    const onOuter = () => inner.abort();
+    if (opts.signal) {
+      if (opts.signal.aborted) inner.abort();
+      else opts.signal.addEventListener('abort', onOuter, { once: true });
+    }
+    const timer = setTimeout(() => inner.abort(), timeoutMs);
+    const url = endpointFor(baseUrl, protocol, (preset && preset.modelsPath) || '/models');
+
+    try {
+      const resp = await fetch(url, {
+        method: 'GET',
+        headers: authHeaders(apiKey, protocol),
+        signal: inner.signal,
+      });
+
+      if (resp.status === 401 || resp.status === 403) {
+        if (L) L.warn('llm', 'probe_error', { provider: opts.provider, status: resp.status, ms: Date.now() - t0 });
+        throw new Error('API Key 验证失败（HTTP ' + resp.status + '），请检查密钥是否正确或已过期');
+      }
+
+      if (!resp.ok) {
+        const fallback = buildFallbackModels(preset);
+        if (L) L.warn('llm', 'probe_fallback', { provider: opts.provider, status: resp.status, ms: Date.now() - t0 });
+        if (fallback.length) {
+          return {
+            ok: true,
+            source: 'fallback',
+            warning: '接口未开放 /models（HTTP ' + resp.status + '），已回退到内置精选模型列表。',
+            models: fallback,
+          };
+        }
+        throw new Error('探测模型失败（HTTP ' + resp.status + '），请手动填写模型名');
+      }
+
+      const json = await resp.json();
+      const models = parseModelsList(json);
+      if (L) L.info('llm', 'probe_ok', { provider: opts.provider, count: models.length, ms: Date.now() - t0 });
+      if (!models.length) {
+        const fallback = buildFallbackModels(preset);
+        if (fallback.length) {
+          return {
+            ok: true,
+            source: 'fallback',
+            warning: '返回模型列表为空，已使用内置精选模型列表。',
+            models: fallback,
+          };
+        }
+      }
+      return { ok: true, source: 'live', warning: '', models };
+    } catch (e) {
+      if (opts.signal && opts.signal.aborted && e.name === 'AbortError') throw e;
+      if (/API Key 验证失败/.test(e.message || '')) throw e;
+      const fallback = buildFallbackModels(preset);
+      if (L) L.warn('llm', 'probe_fallback', { provider: opts.provider, err: (e && e.message) || String(e), ms: Date.now() - t0 });
+      if (fallback.length) {
+        const reason = e.name === 'AbortError' ? '探测超时' : '网络或浏览器跨域（CORS）限制';
+        return {
+          ok: true,
+          source: 'fallback',
+          warning: reason + '，已自动切换为内置精选模型列表（仍可手动输入任意模型名）。',
+          models: fallback,
+        };
+      }
+      throw new Error('探测模型失败：' + (e.message || e));
+    } finally {
+      clearTimeout(timer);
+      if (opts.signal) opts.signal.removeEventListener('abort', onOuter);
+    }
+  }
+
+  /* ============================================================
+   * Anthropic 协议适配（OpenAI 形状 ↔ Anthropic /v1/messages）
+   * ============================================================ */
+  function toAnthropicBody(messages, opts, cfg) {
+    const sysParts = [];
+    const conv = [];
+    for (const m of (messages || [])) {
+      if (!m) continue;
+      if (m.role === 'system') {
+        sysParts.push(String(m.content || ''));
+        continue;
+      }
+      if (m.role === 'tool') {
+        conv.push({
+          role: 'user',
+          content: [{
+            type: 'tool_result',
+            tool_use_id: m.tool_call_id || 'tool_1',
+            content: typeof m.content === 'string' ? m.content : JSON.stringify(m.content || ''),
+          }],
+        });
+        continue;
+      }
+      if (m.role === 'assistant' && Array.isArray(m.tool_calls) && m.tool_calls.length) {
+        const blocks = [];
+        if (m.content) blocks.push({ type: 'text', text: String(m.content) });
+        for (const tc of m.tool_calls) {
+          let input = {};
+          try { input = typeof tc.function.arguments === 'string' ? JSON.parse(tc.function.arguments) : (tc.function.arguments || {}); } catch { input = {}; }
+          blocks.push({ type: 'tool_use', id: tc.id || 'tool_1', name: tc.function.name, input });
+        }
+        conv.push({ role: 'assistant', content: blocks });
+        continue;
+      }
+      conv.push({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.content || '') });
+    }
+
+    const r = inferReasoning({ model: cfg.model, reasoning: cfg.reasoning, protocol: 'anthropic' });
+    const body = {
+      model: cfg.model,
+      messages: conv.length ? conv : [{ role: 'user', content: '你好' }],
+      max_tokens: Math.max(opts.maxTokens || 1024, r.tokenFloor || 0),
+      stream: !!opts.stream,
+    };
+    if (sysParts.length) body.system = sysParts.join('\n\n');
+    if (r.params) Object.assign(body, r.params);
+    if (!r.omitTemp) body.temperature = opts.temperature != null ? opts.temperature : 0.8;
+
+    if (Array.isArray(opts.tools) && opts.tools.length) {
+      body.tools = opts.tools.map(t => {
+        const fn = (t && t.function) || t;
+        return {
+          name: fn.name,
+          description: fn.description || '',
+          input_schema: fn.parameters || { type: 'object', properties: {} },
+        };
+      });
+      if (opts.toolChoice === 'required') {
+        body.tool_choice = { type: 'any' };
+      } else if (opts.toolChoice && typeof opts.toolChoice === 'object' && opts.toolChoice.function) {
+        body.tool_choice = { type: 'tool', name: opts.toolChoice.function.name };
+      }
+    }
+    return body;
+  }
+
+  function parseAnthropicResponse(j) {
+    const blocks = Array.isArray(j && j.content) ? j.content : [];
+    let content = '';
+    const toolCalls = [];
+    for (const b of blocks) {
+      if (!b) continue;
+      if (b.type === 'text' && b.text) content += b.text;
+      if (b.type === 'tool_use' && b.name) {
+        toolCalls.push({
+          id: b.id || '',
+          name: b.name,
+          args: (b.input && typeof b.input === 'object') ? b.input : {},
+        });
+      }
+    }
+    return { content, toolCalls, raw: j };
+  }
+
+  /* ============================================================
+   * SSE 流式解析（自动兼容 OpenAI & Anthropic）
+   * ============================================================ */
+  function parseSSE(resp, onDelta, protocol) {
     const reader = resp.body.getReader();
     const decoder = new TextDecoder();
     let buffer = '', full = '';
     function handleLine(line) {
       if (!line.startsWith('data:')) return;
       const data = line.slice(5).trim();
-      if (data === '[DONE]') return;
+      if (!data || data === '[DONE]') return;
       try {
         const j = JSON.parse(data);
-        const delta = j.choices && j.choices[0] && j.choices[0].delta;
-        const piece = (delta && delta.content) || '';
+        let piece = '';
+        if (protocol === 'anthropic') {
+          if (j.type === 'content_block_delta' && j.delta && j.delta.type === 'text_delta') {
+            piece = j.delta.text || '';
+          }
+        } else {
+          const delta = j.choices && j.choices[0] && j.choices[0].delta;
+          piece = (delta && delta.content) || '';
+        }
         if (piece) {
           full += piece;
           if (onDelta) onDelta(piece);
         }
-        // 注：推理模型的 delta.reasoning_content 在此被静默忽略——V0.5.1 曾透传给 UI
-        // 做"思考过程折叠展示"，体验后认为易出戏而移除；推理参数下发不受影响。
       } catch (e) { /* 忽略无法解析的行 */ }
     }
     async function pump() {
@@ -2763,35 +3636,25 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
           buffer = buffer.slice(idx + 1);
         }
       }
-      // flush：流结束时可能没有尾随换行，最后一段 data: 事件不能丢
       if (buffer.trim()) handleLine(buffer.trim());
       return full;
     }
     return pump();
   }
 
-  const DEFAULT_TIMEOUT = 30000;
-
-  /**
-   * 生效超时（毫秒）：取全局设置 llmTimeout（秒，默认 60）；两种深度思考模式的放大策略不同。
-   *   模式二（推理模型）：思考发生在供应商侧、耗时不可控，强制不低于 90 秒；
-   *   模式一（CoT 引导）：只是让模型多输出几十个思考 token，给 10 秒余量足够。
-   * 两者同开时按更严格的模式二处理。
-   */
   function effectiveTimeout(profile) {
     const s = (global.AppSettings && global.AppSettings.get()) || {};
     const sec = (s.llmTimeout != null && +s.llmTimeout > 0) ? +s.llmTimeout : 60;
     const cfg = getConfig(profile);
-    const r = inferReasoning({ model: cfg.model, reasoning: cfg.reasoning });
+    const r = inferReasoning({ model: cfg.model, reasoning: cfg.reasoning, protocol: cfg.protocol });
     if (r.params || cfg.reasoning !== 'off') return Math.max(sec, 90) * 1000;
     if (cfg.cotGuide !== 'off') return (sec + 10) * 1000;
     return sec * 1000;
   }
 
-  /** 发起 chat/completions 请求（公共：超时/取消/错误处理），返回 fetch Response */
   async function postChatImpl(body, opts, timeoutMs) {
     const cfg = getConfig(opts.profile);
-    if (!cfg.baseUrl || !cfg.apiKey) throw new Error('未配置 API：请点击右上角「设置」填写接口地址与 API Key');
+    if (!cfg.baseUrl || !cfg.apiKey) throw new Error('未配置 API：请在右上角「设置 → 服务商与模型」填写 API Key');
     if (!cfg.model) throw new Error('未配置模型名称');
     const inner = new AbortController();
     const onOuterAbort = () => inner.abort();
@@ -2802,15 +3665,15 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
     const timer = setTimeout(() => inner.abort(), timeoutMs);
     let resp;
     try {
-      resp = await fetch(endpoint(cfg.baseUrl), {
+      resp = await fetch(endpointFor(cfg.baseUrl, cfg.protocol), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.apiKey },
+        headers: authHeaders(cfg.apiKey, cfg.protocol),
         body: JSON.stringify(body),
         signal: inner.signal,
       });
     } catch (e) {
       if (e.name === 'AbortError') {
-        if (opts.signal && opts.signal.aborted) throw e; // 用户主动取消，保持原语义
+        if (opts.signal && opts.signal.aborted) throw e;
         throw new Error('请求超时（' + Math.round(timeoutMs / 1000) + ' 秒），请检查网络或稍后重试');
       }
       throw new Error('网络请求失败：' + (e.message || e));
@@ -2820,17 +3683,17 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
     }
     if (!resp.ok) {
       let detail = '';
-      try { const j = await resp.json(); detail = (j.error && (j.error.message || j.error.code)) || JSON.stringify(j).slice(0, 300); }
-      catch (e) { detail = (await resp.text().catch(() => '')).slice(0, 300); }
+      try {
+        const j = await resp.json();
+        detail = (j.error && (j.error.message || j.error.code)) || JSON.stringify(j).slice(0, 300);
+      } catch (e) {
+        detail = (await resp.text().catch(() => '')).slice(0, 300);
+      }
       throw new Error('API 返回错误 ' + resp.status + '：' + detail);
     }
     return resp;
   }
 
-  /**
-   * postChat 日志包装（V0.5.1）：每次请求记成功/失败与耗时到 Logger（cat=llm）。
-   * 覆盖走子/聊天/解说/复盘/连接测试等全部路径；用户主动取消不记（噪音）。
-   */
   async function postChat(body, opts) {
     const cfg = getConfig(opts.profile);
     const t0 = Date.now();
@@ -2838,13 +3701,13 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
     try {
       const resp = await postChatImpl(body, opts, timeoutMs);
       const L = global.Logger;
-      if (L) L.info('llm', 'chat_ok', { ms: Date.now() - t0, profile: opts.profile, model: cfg.model, stream: !!body.stream, tools: !!(body.tools && body.tools.length) });
+      if (L) L.info('llm', 'chat_ok', { ms: Date.now() - t0, profile: opts.profile, provider: cfg.provider, protocol: cfg.protocol, model: cfg.model, stream: !!body.stream, tools: !!(body.tools && body.tools.length) });
       return resp;
     } catch (e) {
       const cancelled = !!(opts.signal && opts.signal.aborted && e.name === 'AbortError');
       const L = global.Logger;
       if (L && !cancelled) {
-        L.warn('llm', 'chat_error', { ms: Date.now() - t0, profile: opts.profile, model: cfg.model, stream: !!body.stream, err: (e && e.message) || String(e) });
+        L.warn('llm', 'chat_error', { ms: Date.now() - t0, profile: opts.profile, provider: cfg.provider, protocol: cfg.protocol, model: cfg.model, stream: !!body.stream, err: (e && e.message) || String(e) });
       }
       throw e;
     }
@@ -2852,37 +3715,39 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
 
   function baseBody(messages, opts) {
     const cfg = getConfig(opts.profile);
+    if (cfg.protocol === 'anthropic') {
+      return toAnthropicBody(messages, opts, cfg);
+    }
     const body = {
       model: cfg.model,
       messages,
       stream: !!opts.stream,
     };
-    // 深度思考：off 时 r.params=null，body 与旧版逐字节一致（temperature/max_tokens 照旧）
-    const r = inferReasoning({ model: cfg.model, reasoning: cfg.reasoning });
+    const r = inferReasoning({ model: cfg.model, reasoning: cfg.reasoning, protocol: cfg.protocol });
     if (r.params) Object.assign(body, r.params);
     if (!r.omitTemp) body.temperature = opts.temperature != null ? opts.temperature : 0.8;
     body[r.tokenKey] = Math.max(opts.maxTokens || 1024, r.tokenFloor || 0);
     return body;
   }
 
-  /** 常规请求：返回回复文本（流式时为累积全文） */
   async function request(messages, opts) {
     opts = opts || {};
+    const cfg = getConfig(opts.profile);
     const body = baseBody(messages, opts);
-    if (opts.tools) body.tools = opts.tools;
-    if (opts.toolChoice != null) body.tool_choice = opts.toolChoice;
+    if (cfg.protocol !== 'anthropic') {
+      if (opts.tools) body.tools = opts.tools;
+      if (opts.toolChoice != null) body.tool_choice = opts.toolChoice;
+    }
     const resp = await postChat(body, opts);
     if (!opts.stream) {
       const j = await resp.json();
+      if (cfg.protocol === 'anthropic') return parseAnthropicResponse(j).content;
       const msg = j.choices && j.choices[0] && j.choices[0].message ? j.choices[0].message : {};
-      const content = typeof msg.content === 'string' ? msg.content : '';
-      // 降级兼容：响应只有工具调用没有文本时，返回空字符串由调用方处理
-      return content;
+      return typeof msg.content === 'string' ? msg.content : '';
     }
-    return parseSSE(resp, opts.onDelta);
+    return parseSSE(resp, opts.onDelta, cfg.protocol);
   }
 
-  /** 容错解析工具参数 JSON（部分模型会包 markdown 或加引号） */
   function parseArgs(s) {
     if (!s) return {};
     try { return JSON.parse(s); } catch (e) { /* fallthrough */ }
@@ -2890,20 +3755,18 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
     return j || {};
   }
 
-  /**
-   * Function Calling 请求：非流式，返回结构化响应
-   * @param {Array} messages 消息数组
-   * @param {Object} opts { tools, toolChoice, temperature, maxTokens, signal, timeout }
-   * @returns {{content:string, toolCalls:Array<{id:string,name:string,args:object}>, raw:object}}
-   */
   async function requestFull(messages, opts) {
     opts = opts || {};
-    const body = baseBody(messages, opts);
+    const cfg = getConfig(opts.profile);
+    const body = baseBody(messages, Object.assign({}, opts, { stream: false }));
     body.stream = false;
-    if (opts.tools) body.tools = opts.tools;
-    if (opts.toolChoice != null) body.tool_choice = opts.toolChoice;
+    if (cfg.protocol !== 'anthropic') {
+      if (opts.tools) body.tools = opts.tools;
+      if (opts.toolChoice != null) body.tool_choice = opts.toolChoice;
+    }
     const resp = await postChat(body, opts);
     const j = await resp.json();
+    if (cfg.protocol === 'anthropic') return parseAnthropicResponse(j);
     const msg = j.choices && j.choices[0] && j.choices[0].message ? j.choices[0].message : {};
     const content = typeof msg.content === 'string' ? msg.content : (msg.content ? String(msg.content) : '');
     const toolCalls = [];
@@ -2920,7 +3783,6 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
     return { content, toolCalls, raw: j };
   }
 
-  /** 从模型输出中稳健提取 JSON 对象（降级路径用） */
   function extractJSON(text) {
     if (!text) return null;
     const fence = text.match(/```(?:json)?\s*([\s\S]*?)```/);
@@ -2948,19 +3810,35 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
     return null;
   }
 
-  /** 连接测试（用当前 settings 中该组的配置发一条最小请求） */
   async function testConnection(profile) {
     const r = await request(
       [{ role: 'user', content: '请只回复四个字：连接成功' }],
-      { stream: false, maxTokens: 20, temperature: 0, profile }
+      { stream: false, maxTokens: 32, temperature: 0, profile }
     );
     return (r || '').trim();
   }
 
   global.LLMClient = {
-    PROVIDERS, getConfig, fcEnabled, request, requestFull, extractJSON, testConnection, inferReasoning, effectiveTimeout,
-    // 模式一：本地 CoT 引导（提示词工程）
-    COT_LEVELS, COT_SPEC, COT_STEPS, buildCoTGuide,
+    PROVIDERS,
+    GROUP_LABELS,
+    findProviderPreset,
+    getConfig,
+    fcEnabled,
+    detectModelCapabilities,
+    probeProvider,
+    toAnthropicBody,
+    parseAnthropicResponse,
+    parseModelsList,
+    request,
+    requestFull,
+    extractJSON,
+    testConnection,
+    inferReasoning,
+    effectiveTimeout,
+    COT_LEVELS,
+    COT_SPEC,
+    COT_STEPS,
+    buildCoTGuide,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -4796,16 +5674,17 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
   /* ---------- 设置 ---------- */
   // 单组 LLM 配置模板：human=人机对手；red/black=观战红/黑 AI（可各自接不同服务商/模型）
   const DEFAULT_LLM_GROUP = {
-    provider: 'openai',
-    baseUrl: 'https://api.openai.com/v1',
-    model: 'gpt-4o-mini',
-    apiKey: '',
+    provider: 'opencode-go',
+    baseUrl: '', // 留空则自动继承 settings.providers[provider].baseUrl 或预设默认值
+    model: 'deepseek-v4-flash',
+    apiKey: '',  // 留空则自动继承 settings.providers[provider].apiKey
     useFc: true, // Function Calling（走子/悔棋/好感度调分），不支持时自动降级
-    // 深度思考两种模式，语义互相独立，均默认关闭（V0.5.3）
+    // 深度思考两种模式，语义互相独立，均默认关闭
     cotGuide: 'off',  // 模式一：本地 CoT 引导（提示词工程）off | brief | standard | deep
-    reasoning: 'off', // 模式二：推理模型参数下发 off | low | medium | high
+    reasoning: 'off', // 模式二：原生思考强度 off | on | low | medium | high | xhigh
   };
   const DEFAULT_SETTINGS = {
+    providers: {}, // { [id]: { id, name, baseUrl, apiKey, protocol, discoveredModels, probedAt, custom } }
     llm: {
       human: Object.assign({}, DEFAULT_LLM_GROUP),
       red: Object.assign({}, DEFAULT_LLM_GROUP),
@@ -4836,19 +5715,43 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
   };
   const LS_SETTINGS = 'aixq_settings';
   const LEGACY_LLM_KEYS = ['provider', 'apiBaseUrl', 'apiModel', 'apiKey', 'useFunctionCalling'];
+  const VALID_REASONING = new Set(['off', 'on', 'low', 'medium', 'high', 'xhigh']);
+  /** 规整 providers 统一账号池：剔除危险键，保持安全结构 */
+  function normalizeProviders(raw) {
+    const out = {};
+    if (!raw || typeof raw !== 'object') return out;
+    for (const k of Object.keys(raw)) {
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+      const v = raw[k];
+      if (!v || typeof v !== 'object') continue;
+      out[k] = {
+        id: typeof v.id === 'string' && v.id ? v.id : k,
+        name: typeof v.name === 'string' ? v.name : k,
+        baseUrl: typeof v.baseUrl === 'string' ? v.baseUrl.trim() : '',
+        apiKey: typeof v.apiKey === 'string' ? v.apiKey.trim() : '',
+        protocol: v.protocol === 'anthropic' ? 'anthropic' : 'openai',
+        discoveredModels: Array.isArray(v.discoveredModels)
+          ? v.discoveredModels.filter(m => m && typeof m.id === 'string')
+          : [],
+        probedAt: typeof v.probedAt === 'string' ? v.probedAt : '',
+        custom: !!v.custom,
+      };
+    }
+    return out;
+  }
   /** 规整 llm 配置组：补齐缺失字段、剔除脏值（localStorage 可能被篡改/半迁移） */
   function normalizeLlm(llm) {
     const out = {};
     ['human', 'red', 'black'].forEach(k => {
       const src = (llm && typeof llm === 'object' && llm[k] && typeof llm[k] === 'object') ? llm[k] : {};
       out[k] = {
-        provider: typeof src.provider === 'string' ? src.provider : DEFAULT_LLM_GROUP.provider,
-        baseUrl: typeof src.baseUrl === 'string' ? src.baseUrl : DEFAULT_LLM_GROUP.baseUrl,
+        provider: typeof src.provider === 'string' && src.provider ? src.provider : DEFAULT_LLM_GROUP.provider,
+        baseUrl: typeof src.baseUrl === 'string' ? src.baseUrl : '',
         model: typeof src.model === 'string' ? src.model : DEFAULT_LLM_GROUP.model,
         apiKey: typeof src.apiKey === 'string' ? src.apiKey : '',
         useFc: src.useFc !== false,
         cotGuide: (src.cotGuide === 'brief' || src.cotGuide === 'standard' || src.cotGuide === 'deep') ? src.cotGuide : 'off',
-        reasoning: (src.reasoning === 'low' || src.reasoning === 'medium' || src.reasoning === 'high') ? src.reasoning : 'off',
+        reasoning: VALID_REASONING.has(src.reasoning) ? src.reasoning : 'off',
       };
     });
     return out;
@@ -4858,7 +5761,6 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
     let st;
     try {
       const s = JSON.parse(localStorage.getItem(LS_SETTINGS) || 'null') || {};
-      // 过滤危险键，防止被篡改的 localStorage 污染原型（__proto__/constructor/prototype）
       const clean = {};
       for (const k of Object.keys(s)) {
         if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
@@ -4866,8 +5768,8 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
       }
       st = Object.assign({}, DEFAULT_SETTINGS, clean);
       st.llm = normalizeLlm(clean.llm);
-      // 旧版（≤V0.3.x）单套全局 LLM 配置迁移：复制到三组，升级后行为不变；
-      // 仅当用户尚未产生新结构（clean.llm 缺失）时执行，防止降级安装反噬新配置
+      st.providers = normalizeProviders(clean.providers);
+      // 旧版（≤V0.3.x）单套全局 LLM 配置迁移
       if (!clean.llm && LEGACY_LLM_KEYS.some(k => clean[k] != null)) {
         const legacy = {
           provider: typeof clean.provider === 'string' ? clean.provider : st.llm.human.provider,
@@ -4882,11 +5784,34 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
           black: Object.assign({}, legacy),
         };
       }
+      // V0.7.0 迁移：若尚未建立统一服务商账号池，自动从三组 llm 中回收已填的 Key 与地址
+      if (!clean.providers) {
+        ['human', 'red', 'black'].forEach(k => {
+          const g = st.llm[k];
+          if (g && g.provider && (g.apiKey || g.baseUrl)) {
+            const preset = LLM.findProviderPreset && LLM.findProviderPreset(g.provider);
+            if (!st.providers[g.provider]) {
+              st.providers[g.provider] = {
+                id: g.provider,
+                name: (preset && preset.name) || g.provider,
+                baseUrl: g.baseUrl || (preset && preset.baseUrl) || '',
+                apiKey: g.apiKey || '',
+                protocol: (preset && preset.protocol) || 'openai',
+                discoveredModels: [],
+                probedAt: '',
+                custom: !preset,
+              };
+            } else if (!st.providers[g.provider].apiKey && g.apiKey) {
+              st.providers[g.provider].apiKey = g.apiKey;
+            }
+          }
+        });
+      }
     } catch (e) {
       st = Object.assign({}, DEFAULT_SETTINGS);
       st.llm = normalizeLlm(null);
+      st.providers = {};
     }
-    // 平铺旧键一律清除（已被 llm 三组结构取代），避免新旧两份配置打架
     LEGACY_LLM_KEYS.forEach(k => delete st[k]);
     return st;
   }
@@ -4911,6 +5836,10 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
       if (patch.llm && typeof patch.llm === 'object') {
         settings.llm = normalizeLlm(Object.assign({}, settings.llm, patch.llm));
         delete patch.llm;
+      }
+      if (patch.providers && typeof patch.providers === 'object') {
+        settings.providers = normalizeProviders(patch.providers);
+        delete patch.providers;
       }
       settings = Object.assign(settings, patch);
       saveSettings();
@@ -4945,24 +5874,29 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
     'btnUndo', 'btnRestart', 'btnResign', 'btnHint', 'btnPause', 'chatOpponent',
     'chatMessages', 'chatInput', 'btnSend', 'btnStop', 'modeTabs',
     // 设置弹窗容器与页签
-    'settingsTabs', 'paneGeneral', 'paneHuman', 'paneSpectate', 'paneLogs',
+    'settingsTabs', 'paneGeneral', 'paneProviders', 'paneHuman', 'paneSpectate', 'paneLogs',
     'logFilterCat', 'logFilterLevel', 'logList', 'logCount', 'btnLogClear', 'btnLogExport',
     'setShowDiagnostics',
-    // 三组 LLM 表单（人机/红方/黑方） + 各自的测试按钮与结果
-    // 深度思考两种模式，各为单选组：容器 id + 档位 radio
-    //   模式一 CoT 引导：setXCot{Off,Brief,Standard,Deep}
-    //   模式二 推理模型：setXReasoning{Off,Low,Medium,High}
-    'setHumanProvider', 'setHumanBaseUrl', 'setHumanModel', 'setHumanApiKey', 'setHumanUseFc',
+    // 服务商与模型池（V0.7.0）
+    'providerList', 'btnAddCustomProvider', 'provDetailTitle', 'provDetailProto', 'provDetailHint',
+    'provCustomNameRow', 'provName', 'provApiKey', 'btnProbeProvider', 'provProbeStatus',
+    'provAdvBox', 'provBaseUrl', 'provProtocol', 'provDeleteRow', 'btnDeleteCustomProvider',
+    'provModelsCount', 'provModelFilter', 'provModelChips',
+    // 三组 LLM 表单（人机/红方/黑方） + 各自的探测/能力/测试控件
+    'setHumanProvider', 'setHumanModelSelect', 'setHumanBaseUrl', 'setHumanModel', 'setHumanApiKey', 'setHumanUseFc',
+    'btnProbeHuman', 'capBadgeHuman', 'capNoteHuman', 'fcWarnHuman',
     'setHumanCot', 'setHumanCotOff', 'setHumanCotBrief', 'setHumanCotStandard', 'setHumanCotDeep',
-    'setHumanReasoning', 'setHumanReasoningOff', 'setHumanReasoningLow', 'setHumanReasoningMedium', 'setHumanReasoningHigh',
+    'setHumanReasoning', 'setHumanReasoningOff', 'setHumanReasoningOn', 'setHumanReasoningLow', 'setHumanReasoningMedium', 'setHumanReasoningHigh', 'setHumanReasoningXhigh',
     'btnTestHumanApi', 'apiHumanTestResult',
-    'setRedProvider',   'setRedBaseUrl',   'setRedModel',   'setRedApiKey',   'setRedUseFc',
+    'setRedProvider', 'setRedModelSelect', 'setRedBaseUrl', 'setRedModel', 'setRedApiKey', 'setRedUseFc',
+    'btnProbeRed', 'capBadgeRed', 'capNoteRed', 'fcWarnRed',
     'setRedCot', 'setRedCotOff', 'setRedCotBrief', 'setRedCotStandard', 'setRedCotDeep',
-    'setRedReasoning', 'setRedReasoningOff', 'setRedReasoningLow', 'setRedReasoningMedium', 'setRedReasoningHigh',
-    'btnTestRedApi',   'apiRedTestResult',
-    'setBlackProvider', 'setBlackBaseUrl', 'setBlackModel', 'setBlackApiKey', 'setBlackUseFc',
+    'setRedReasoning', 'setRedReasoningOff', 'setRedReasoningOn', 'setRedReasoningLow', 'setRedReasoningMedium', 'setRedReasoningHigh', 'setRedReasoningXhigh',
+    'btnTestRedApi', 'apiRedTestResult',
+    'setBlackProvider', 'setBlackModelSelect', 'setBlackBaseUrl', 'setBlackModel', 'setBlackApiKey', 'setBlackUseFc',
+    'btnProbeBlack', 'capBadgeBlack', 'capNoteBlack', 'fcWarnBlack',
     'setBlackCot', 'setBlackCotOff', 'setBlackCotBrief', 'setBlackCotStandard', 'setBlackCotDeep',
-    'setBlackReasoning', 'setBlackReasoningOff', 'setBlackReasoningLow', 'setBlackReasoningMedium', 'setBlackReasoningHigh',
+    'setBlackReasoning', 'setBlackReasoningOff', 'setBlackReasoningOn', 'setBlackReasoningLow', 'setBlackReasoningMedium', 'setBlackReasoningHigh', 'setBlackReasoningXhigh',
     'btnTestBlackApi', 'apiBlackTestResult',
     // 一般设置字段（页签"一般设置"）
     'setAiPersona', 'setPlayerColor', 'setDifficulty', 'setMaxUndo',
@@ -4984,7 +5918,7 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
    * 模式二 推理模型（供应商原生思考通道）：off | low | medium | high
    * 两者语义独立、各自持久化，不互相覆盖。
    */
-  const R_LEVELS = ['off', 'low', 'medium', 'high'];
+  const R_LEVELS = ['off', 'on', 'low', 'medium', 'high', 'xhigh'];
   const COT_LEVELS = ['off', 'brief', 'standard', 'deep'];
 
   /** radio 组元素 id；group 传 'Reasoning' | 'Cot' */
@@ -5809,74 +6743,445 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
     openModal('modalConfirm');
   }
 
-  /* 设置弹窗 */
-  /** 向指定 select 注入 LLM 服务商预设（OpenAI 兼容格式）。 */
-  function fillProviderOptions(sel) {
-    if (!sel) return;
-    sel.innerHTML = '';
-    LLM.PROVIDERS.forEach(p => {
-      const o = document.createElement('option');
-      o.value = p.id; o.textContent = p.name;
-      sel.appendChild(o);
+  /* ============================================================
+   * 服务商与模型池（V0.7.0 · Antigravity / DSH 风格）
+   * ============================================================ */
+  let editingProviderId = 'opencode-go';
+  let draftProviders = {}; // 设置弹窗内的草稿，保存时一次性落盘
+
+  function ensureDraftProvider(id) {
+    if (draftProviders[id]) return draftProviders[id];
+    const preset = LLM.findProviderPreset && LLM.findProviderPreset(id);
+    const saved = settings.providers && settings.providers[id];
+    draftProviders[id] = {
+      id,
+      name: (saved && saved.name) || (preset && preset.name) || id,
+      baseUrl: (saved && saved.baseUrl) || (preset && preset.baseUrl) || '',
+      apiKey: (saved && saved.apiKey) || '',
+      protocol: (saved && saved.protocol) || (preset && preset.protocol) || 'openai',
+      discoveredModels: (saved && Array.isArray(saved.discoveredModels)) ? saved.discoveredModels.slice() : [],
+      probedAt: (saved && saved.probedAt) || '',
+      custom: saved ? !!saved.custom : !preset,
+    };
+    return draftProviders[id];
+  }
+
+  function allProviderItems() {
+    const out = [];
+    const seen = new Set();
+    (LLM.PROVIDERS || []).forEach(p => {
+      seen.add(p.id);
+      const rec = draftProviders[p.id] || (settings.providers && settings.providers[p.id]);
+      out.push({
+        id: p.id,
+        name: (rec && rec.name) || p.name,
+        group: p.group || 'other',
+        protocol: (rec && rec.protocol) || p.protocol || 'openai',
+        configured: !!(rec && rec.apiKey),
+        modelCount: (rec && Array.isArray(rec.discoveredModels) && rec.discoveredModels.length)
+          ? rec.discoveredModels.length
+          : (Array.isArray(p.models) ? p.models.length : 0),
+        custom: false,
+      });
+    });
+    const pool = Object.assign({}, settings.providers || {}, draftProviders);
+    Object.keys(pool).forEach(id => {
+      if (seen.has(id)) return;
+      const rec = pool[id];
+      if (!rec) return;
+      out.push({
+        id,
+        name: rec.name || id,
+        group: 'custom',
+        protocol: rec.protocol || 'openai',
+        configured: !!rec.apiKey,
+        modelCount: Array.isArray(rec.discoveredModels) ? rec.discoveredModels.length : 0,
+        custom: true,
+      });
+    });
+    return out;
+  }
+
+  /** 返回某服务商当前可用模型能力数组（探测结果优先，否则回退预设精选） */
+  function modelsForProvider(id) {
+    const rec = draftProviders[id] || (settings.providers && settings.providers[id]);
+    if (rec && Array.isArray(rec.discoveredModels) && rec.discoveredModels.length) {
+      return rec.discoveredModels;
+    }
+    const preset = LLM.findProviderPreset && LLM.findProviderPreset(id);
+    if (preset && Array.isArray(preset.models)) {
+      return preset.models.map(mid => LLM.detectModelCapabilities(mid, null));
+    }
+    return [];
+  }
+
+  function findModelMeta(providerId, modelId) {
+    const list = modelsForProvider(providerId);
+    const hit = list.find(m => m && m.id === modelId);
+    return hit || LLM.detectModelCapabilities(modelId, null);
+  }
+
+  function renderProviderList() {
+    const box = els.providerList;
+    if (!box) return;
+    box.innerHTML = '';
+    const items = allProviderItems();
+    const order = ['featured', 'global', 'china', 'relay', 'custom'];
+    const labels = LLM.GROUP_LABELS || {};
+    order.forEach(gKey => {
+      const groupItems = items.filter(x => x.group === gKey);
+      if (!groupItems.length) return;
+      const head = document.createElement('div');
+      head.className = 'prov-group-title';
+      head.textContent = labels[gKey] || gKey;
+      box.appendChild(head);
+      groupItems.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'prov-item' + (item.id === editingProviderId ? ' active' : '');
+        const dot = document.createElement('span');
+        dot.className = 'prov-dot' + (item.configured ? ' on' : '');
+        const nm = document.createElement('span');
+        nm.className = 'prov-item-name';
+        nm.textContent = item.name;
+        const cnt = document.createElement('span');
+        cnt.className = 'prov-count';
+        cnt.textContent = item.modelCount ? String(item.modelCount) : '';
+        row.appendChild(dot);
+        row.appendChild(nm);
+        if (item.modelCount) row.appendChild(cnt);
+        row.addEventListener('click', () => {
+          syncDraftFromProviderForm();
+          selectProviderItem(item.id);
+        });
+        box.appendChild(row);
+      });
     });
   }
-  /** 向指定 select 注入 LLM 服务商预设（OpenAI 兼容格式），被下方三个 useFc 分支复用 */
+
+  function renderProviderModelChips() {
+    const box = els.provModelChips;
+    if (!box) return;
+    const filter = String((els.provModelFilter && els.provModelFilter.value) || '').trim().toLowerCase();
+    const list = modelsForProvider(editingProviderId);
+    const filtered = filter ? list.filter(m => m.id.toLowerCase().includes(filter)) : list;
+    if (els.provModelsCount) {
+      const rec = ensureDraftProvider(editingProviderId);
+      const tag = rec.discoveredModels.length ? '已探测' : '预设精选';
+      els.provModelsCount.textContent = `（${tag} ${filtered.length}/${list.length}）`;
+    }
+    box.innerHTML = '';
+    if (!filtered.length) {
+      const empty = document.createElement('span');
+      empty.className = 'hint';
+      empty.textContent = list.length ? '没有匹配的模型' : '填写 API Key 后点击「🔍 探测模型」即可自动拉取可用列表。';
+      box.appendChild(empty);
+      return;
+    }
+    filtered.slice(0, 80).forEach(m => {
+      const chip = document.createElement('span');
+      chip.className = 'm-chip' + (m.reasoningType === 'none' ? ' is-std' : '');
+      const idSpan = document.createElement('span');
+      idSpan.textContent = m.id;
+      const tagSpan = document.createElement('span');
+      tagSpan.className = 'm-tag';
+      tagSpan.textContent = m.badge || '⚡ 标准';
+      chip.appendChild(idSpan);
+      chip.appendChild(tagSpan);
+      box.appendChild(chip);
+    });
+  }
+
+  function selectProviderItem(id) {
+    editingProviderId = id;
+    const rec = ensureDraftProvider(id);
+    const preset = LLM.findProviderPreset && LLM.findProviderPreset(id);
+    if (els.provDetailTitle) els.provDetailTitle.textContent = rec.name || id;
+    if (els.provDetailProto) els.provDetailProto.textContent = rec.protocol === 'anthropic' ? 'Anthropic /messages' : 'OpenAI 兼容';
+    if (els.provDetailHint) els.provDetailHint.textContent = (preset && preset.hint) || '自定义中转网关，请在高级选项核对 Base URL 与协议类型。';
+    if (els.provCustomNameRow) els.provCustomNameRow.style.display = rec.custom ? '' : 'none';
+    if (els.provDeleteRow) els.provDeleteRow.style.display = rec.custom ? '' : 'none';
+    if (els.provName) els.provName.value = rec.name || '';
+    if (els.provApiKey) els.provApiKey.value = rec.apiKey || '';
+    if (els.provBaseUrl) els.provBaseUrl.value = rec.baseUrl || '';
+    if (els.provProtocol) els.provProtocol.value = rec.protocol === 'anthropic' ? 'anthropic' : 'openai';
+    if (els.provAdvBox) {
+      // 自定义/One-API 且尚未填写地址时自动展开高级选项，减少摸索
+      if ((rec.custom || id === 'oneapi' || id === 'custom') && !rec.baseUrl) {
+        els.provAdvBox.open = true;
+      }
+    }
+    if (els.provProbeStatus) {
+      els.provProbeStatus.textContent = rec.probedAt
+        ? `✅ 上次探测：${rec.discoveredModels.length} 个模型（${rec.probedAt.slice(11, 19)}）`
+        : (rec.apiKey ? '已保存 API Key，可点击「探测模型」拉取最新列表。' : '');
+      els.provProbeStatus.style.color = '';
+    }
+    renderProviderList();
+    renderProviderModelChips();
+  }
+
+  function syncDraftFromProviderForm() {
+    if (!editingProviderId || !els.provApiKey) return;
+    const rec = ensureDraftProvider(editingProviderId);
+    rec.apiKey = els.provApiKey.value.trim();
+    if (els.provBaseUrl) rec.baseUrl = els.provBaseUrl.value.trim();
+    if (els.provProtocol) rec.protocol = els.provProtocol.value === 'anthropic' ? 'anthropic' : 'openai';
+    if (rec.custom && els.provName && els.provName.value.trim()) rec.name = els.provName.value.trim();
+    if (els.provDetailTitle) els.provDetailTitle.textContent = rec.name;
+    if (els.provDetailProto) els.provDetailProto.textContent = rec.protocol === 'anthropic' ? 'Anthropic /messages' : 'OpenAI 兼容';
+  }
+
+  async function runProbe(providerId, overrideOpts, statusEl, btnEl, onSuccess) {
+    const rec = ensureDraftProvider(providerId);
+    const preset = LLM.findProviderPreset && LLM.findProviderPreset(providerId);
+    const apiKey = (overrideOpts && overrideOpts.apiKey) || rec.apiKey || '';
+    const baseUrl = (overrideOpts && overrideOpts.baseUrl) || rec.baseUrl || (preset && preset.baseUrl) || '';
+    const protocol = (overrideOpts && overrideOpts.protocol) || rec.protocol || (preset && preset.protocol) || 'openai';
+    if (statusEl) {
+      statusEl.textContent = '⏳ 正在探测可用模型…';
+      statusEl.style.color = '#999';
+    }
+    if (btnEl) btnEl.disabled = true;
+    try {
+      const res = await LLM.probeProvider({ provider: providerId, baseUrl, apiKey, protocol });
+      rec.discoveredModels = res.models || [];
+      rec.probedAt = new Date().toISOString();
+      if (apiKey && !rec.apiKey) rec.apiKey = apiKey;
+      if (baseUrl && !rec.baseUrl) rec.baseUrl = baseUrl;
+      if (statusEl) {
+        if (res.source === 'fallback') {
+          statusEl.textContent = '⚠️ ' + res.warning + `（${rec.discoveredModels.length} 个模型）`;
+          statusEl.style.color = '#e8b45a';
+        } else {
+          statusEl.textContent = `✅ 探测成功：共发现 ${rec.discoveredModels.length} 个对话模型`;
+          statusEl.style.color = '#6fcf97';
+        }
+      }
+      if (onSuccess) onSuccess(res);
+    } catch (e) {
+      if (statusEl) {
+        statusEl.textContent = '❌ ' + (e.message || e);
+        statusEl.style.color = '#ff9b9b';
+      }
+    } finally {
+      if (btnEl) btnEl.disabled = false;
+    }
+  }
+
+  /* 设置弹窗：三组槽位联动 */
+  /** 向指定 select 注入 LLM 服务商（已配置 Key 的置顶标星，其余分组） */
+  function fillProviderOptions(sel) {
+    if (!sel) return;
+    const prev = sel.value;
+    sel.innerHTML = '';
+    const items = allProviderItems();
+    const configured = items.filter(x => x.configured);
+    const makeOpt = item => {
+      const o = document.createElement('option');
+      o.value = item.id;
+      o.textContent = (item.configured ? '✅ ' : '') + item.name;
+      return o;
+    };
+    if (configured.length) {
+      const og = document.createElement('optgroup');
+      og.label = '已配置 API Key';
+      configured.forEach(item => og.appendChild(makeOpt(item)));
+      sel.appendChild(og);
+    }
+    const labels = LLM.GROUP_LABELS || {};
+    ['featured', 'global', 'china', 'relay', 'custom'].forEach(gKey => {
+      const grp = items.filter(x => x.group === gKey);
+      if (!grp.length) return;
+      const og = document.createElement('optgroup');
+      og.label = labels[gKey] || gKey;
+      grp.forEach(item => og.appendChild(makeOpt(item)));
+      sel.appendChild(og);
+    });
+    if (prev) sel.value = prev;
+  }
   function populateAllProviderSelects() {
     fillProviderOptions(els.setHumanProvider);
     fillProviderOptions(els.setRedProvider);
     fillProviderOptions(els.setBlackProvider);
   }
-  /** 选中 provider 预设即自动填 Base URL 与模型（按 profile 路由到对应三个输入框） */
-  function bindProviderAutoFill(sel, baseUrlEl, modelEl) {
-    if (!sel || !baseUrlEl || !modelEl) return;
-    sel.addEventListener('change', () => {
-      const p = LLM.PROVIDERS.find(x => x.id === sel.value);
-      if (p && p.baseUrl) { baseUrlEl.value = p.baseUrl; modelEl.value = p.model; }
-    });
+
+  function fillSlotModelSelect(profile) {
+    const key = profile.charAt(0).toUpperCase() + profile.slice(1);
+    const provSel = els['set' + key + 'Provider'];
+    const modSel = els['set' + key + 'ModelSelect'];
+    const modInput = els['set' + key + 'Model'];
+    if (!provSel || !modSel) return;
+    const provId = provSel.value;
+    const list = modelsForProvider(provId);
+    modSel.innerHTML = '';
+    if (!list.length) {
+      const o = document.createElement('option');
+      o.value = '';
+      o.textContent = '（暂无列表，请点「探测」或下方手填）';
+      modSel.appendChild(o);
+    } else {
+      list.forEach(m => {
+        const o = document.createElement('option');
+        o.value = m.id;
+        o.textContent = `${m.id}  [${m.badge || '标准'}]`;
+        modSel.appendChild(o);
+      });
+    }
+    const customOpt = document.createElement('option');
+    customOpt.value = '__custom__';
+    customOpt.textContent = '✏️ 手动输入其他模型 ID…';
+    modSel.appendChild(customOpt);
+    const cur = modInput ? modInput.value.trim() : '';
+    if (cur && list.some(m => m.id === cur)) {
+      modSel.value = cur;
+    } else if (cur) {
+      modSel.value = '__custom__';
+    } else if (list.length) {
+      modSel.value = list[0].id;
+      if (modInput) modInput.value = list[0].id;
+    }
   }
-  /** 推理模型 × 函数调用联动警示：开推理且模型名可嗅探为推理形态时，提示 FC 将自动降级 */
+
+  /** 动态更新该槽位的模型能力徽标、可用思考档位单选按钮与 FC 警示 */
+  function updateSlotCapabilities(profile) {
+    const key = profile.charAt(0).toUpperCase() + profile.slice(1);
+    const provSel = els['set' + key + 'Provider'];
+    const modInput = els['set' + key + 'Model'];
+    const badge = els['capBadge' + key];
+    const note = els['capNote' + key];
+    const warn = els['fcWarn' + key];
+    if (!modInput) return;
+
+    const provId = provSel ? provSel.value : 'openai';
+    const modelId = String(modInput.value || '').trim();
+    const cap = findModelMeta(provId, modelId);
+
+    if (badge) {
+      badge.textContent = cap.badge || '⚡ 标准';
+      badge.className = 'cap-badge ' + (cap.reasoningType === 'none' ? 'is-std' : 'is-think');
+    }
+    if (note) {
+      note.textContent = cap.note || '';
+    }
+
+    // 根据模型实际支持的思考档位动态启用/禁用 radio（always 则全禁用提示内建）
+    const allowed = new Set(cap.reasoningType === 'always' ? ['off'] : (cap.reasoningLevels || ['off']));
+    let curVal = reasoningValue(profile);
+    if (!allowed.has(curVal) && curVal !== 'off') {
+      if (allowed.has('on')) curVal = 'on';
+      else if (allowed.has('medium')) curVal = 'medium';
+      else curVal = 'off';
+      setReasoningRadio(profile, curVal);
+    }
+    R_LEVELS.forEach(lv => {
+      const radio = els[radioId(profile, 'Reasoning', lv)];
+      if (!radio) return;
+      const enabled = allowed.has(lv);
+      radio.disabled = !enabled;
+      if (radio.parent && radio.parent.classList) {
+        radio.parent.classList.toggle('is-disabled', !enabled);
+      } else if (radio.parentElement && radio.parentElement.classList) {
+        radio.parentElement.classList.toggle('is-disabled', !enabled);
+      }
+    });
+
+    // FC 联动警示：已知不支持或不可靠支持 FC 的推理形态
+    if (warn) {
+      const reasoning = reasoningValue(profile);
+      const shouldWarn = !cap.supportsFc || (reasoning !== 'off' && /reasoner|(^|[-_/])o[13](-|$)|gpt-5/i.test(modelId));
+      warn.classList.toggle('hidden', !shouldWarn);
+    }
+  }
+
   function updateFcWarnings() {
-    ['human', 'red', 'black'].forEach(p => {
-      const key = p.charAt(0).toUpperCase() + p.slice(1);
-      const warn = els['fcWarn' + key];
-      if (!warn) return;
-      const model = String(els['set' + key + 'Model'].value || '');
-      const reasoning = reasoningValue(p);
-      const on = reasoning !== 'off';
-      // 已知与 Function Calling 不兼容或不可靠的推理形态
-      const reasoner = /reasoner/.test(model) || /(^|[-_])o[13](-|$)|^o3|gpt-5/.test(model);
-      warn.classList.toggle('hidden', !(on && reasoner));
-    });
+    ['human', 'red', 'black'].forEach(p => updateSlotCapabilities(p));
   }
+
+  function bindSlotControls(profile) {
+    const key = profile.charAt(0).toUpperCase() + profile.slice(1);
+    const provSel = els['set' + key + 'Provider'];
+    const modSel = els['set' + key + 'ModelSelect'];
+    const modInput = els['set' + key + 'Model'];
+    const baseEl = els['set' + key + 'BaseUrl'];
+    const keyEl = els['set' + key + 'ApiKey'];
+    const probeBtn = els['btnProbe' + key];
+    const resultEl = els['api' + key + 'TestResult'];
+
+    if (provSel) {
+      provSel.addEventListener('change', () => {
+        const preset = LLM.findProviderPreset && LLM.findProviderPreset(provSel.value);
+        const list = modelsForProvider(provSel.value);
+        const nextModel = (list[0] && list[0].id) || (preset && preset.model) || '';
+        if (modInput) modInput.value = nextModel;
+        fillSlotModelSelect(profile);
+        updateSlotCapabilities(profile);
+      });
+    }
+    if (modSel) {
+      modSel.addEventListener('change', () => {
+        if (modSel.value && modSel.value !== '__custom__' && modInput) {
+          modInput.value = modSel.value;
+          updateSlotCapabilities(profile);
+        }
+      });
+    }
+    if (modInput) {
+      modInput.addEventListener('input', () => {
+        updateSlotCapabilities(profile);
+      });
+      modInput.addEventListener('change', () => {
+        fillSlotModelSelect(profile);
+        updateSlotCapabilities(profile);
+      });
+    }
+    if (probeBtn) {
+      probeBtn.addEventListener('click', () => {
+        const provId = provSel ? provSel.value : 'openai';
+        runProbe(
+          provId,
+          {
+            apiKey: keyEl ? keyEl.value.trim() : '',
+            baseUrl: baseEl ? baseEl.value.trim() : '',
+          },
+          resultEl,
+          probeBtn,
+          () => {
+            fillSlotModelSelect(profile);
+            updateSlotCapabilities(profile);
+            renderProviderList();
+            if (editingProviderId === provId) renderProviderModelChips();
+          }
+        );
+      });
+    }
+  }
+
   function openSettings() {
     refreshVoiceSelects();
     populateTtsProvider();
     refreshCloudVoices();
     renderAffinityList();
+    // 拷贝当前服务商池为弹窗草稿（点取消不污染已保存配置）
+    draftProviders = JSON.parse(JSON.stringify(settings.providers || {}));
+    const llm = settings.llm;
+    const initProv = (llm.human && llm.human.provider) || 'opencode-go';
+    editingProviderId = initProv;
+    selectProviderItem(editingProviderId);
     // 三组 LLM 互不污染：分别填到各自字段
     populateAllProviderSelects();
-    const llm = settings.llm;
-    els.setHumanProvider.value = llm.human.provider;
-    els.setHumanBaseUrl.value = llm.human.baseUrl || '';
-    els.setHumanModel.value = llm.human.model || '';
-    els.setHumanApiKey.value = llm.human.apiKey || '';
-    els.setHumanUseFc.checked = llm.human.useFc !== false;
-    setCotRadio('human', llm.human.cotGuide);
-    setReasoningRadio('human', llm.human.reasoning);
-    els.setRedProvider.value = llm.red.provider;
-    els.setRedBaseUrl.value = llm.red.baseUrl || '';
-    els.setRedModel.value = llm.red.model || '';
-    els.setRedApiKey.value = llm.red.apiKey || '';
-    els.setRedUseFc.checked = llm.red.useFc !== false;
-    setCotRadio('red', llm.red.cotGuide);
-    setReasoningRadio('red', llm.red.reasoning);
-    els.setBlackProvider.value = llm.black.provider;
-    els.setBlackBaseUrl.value = llm.black.baseUrl || '';
-    els.setBlackModel.value = llm.black.model || '';
-    els.setBlackApiKey.value = llm.black.apiKey || '';
-    els.setBlackUseFc.checked = llm.black.useFc !== false;
-    setCotRadio('black', llm.black.cotGuide);
-    setReasoningRadio('black', llm.black.reasoning);
+    ['human', 'red', 'black'].forEach(p => {
+      const k = p.charAt(0).toUpperCase() + p.slice(1);
+      els['set' + k + 'Provider'].value = llm[p].provider;
+      els['set' + k + 'BaseUrl'].value = llm[p].baseUrl || '';
+      els['set' + k + 'Model'].value = llm[p].model || '';
+      els['set' + k + 'ApiKey'].value = llm[p].apiKey || '';
+      els['set' + k + 'UseFc'].checked = llm[p].useFc !== false;
+      setCotRadio(p, llm[p].cotGuide);
+      setReasoningRadio(p, llm[p].reasoning);
+      fillSlotModelSelect(p);
+      els['api' + k + 'TestResult'].textContent = '';
+      els['api' + k + 'TestResult'].style.color = '';
+    });
     setTimeoutRadio(settings.llmTimeout != null ? settings.llmTimeout : 60);
     els.setDifficulty.value = String(settings.difficulty);
     els.setPlayerColor.value = settings.playerColor;
@@ -5897,23 +7202,31 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
     els.setTtsModel.value = settings.ttsModel || 'tts-1';
     els.setTtsVoice.value = settings.ttsVoice || 'alloy';
     els.setTtsBrowserVoice.value = settings.ttsBrowserVoice || 'auto';
-    // 清空三组测试结果
-    els.apiHumanTestResult.textContent = '';
-    els.apiRedTestResult.textContent = '';
-    els.apiBlackTestResult.textContent = '';
-    els.apiHumanTestResult.style.color = '';
-    els.apiRedTestResult.style.color = '';
-    els.apiBlackTestResult.style.color = '';
     updateFcWarnings();
     if (els.setShowDiagnostics) els.setShowDiagnostics.checked = settings.showDiagnostics === true;
     renderLogs();
     openModal('modalSettings');
-    // 打开时回到"一般设置"页签（避免上次停在 LLM 页签被误改）
     if (global.SettingsTabs && els.settingsTabs && els.paneGeneral && els.paneHuman && els.paneSpectate && els.paneLogs) {
+      const panes = { general: els.paneGeneral, human: els.paneHuman, spectate: els.paneSpectate, logs: els.paneLogs };
+      if (els.paneProviders) panes.providers = els.paneProviders;
       global.SettingsTabs.init({
         tabsRoot: els.settingsTabs,
-        panes: { general: els.paneGeneral, human: els.paneHuman, spectate: els.paneSpectate, logs: els.paneLogs },
+        panes,
         initial: 'general',
+        onChange: tab => {
+          if (tab === 'human' || tab === 'spectate') {
+            syncDraftFromProviderForm();
+            populateAllProviderSelects();
+            ['human', 'red', 'black'].forEach(p => {
+              const k = p.charAt(0).toUpperCase() + p.slice(1);
+              if (els['set' + k + 'Provider']) els['set' + k + 'Provider'].value = els['set' + k + 'Provider'].value || settings.llm[p].provider;
+              fillSlotModelSelect(p);
+              updateSlotCapabilities(p);
+            });
+          } else if (tab === 'providers') {
+            selectProviderItem(editingProviderId);
+          }
+        },
       });
     }
   }
@@ -5962,6 +7275,8 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
     });
   }
   function saveSettingsFromModal() {
+    syncDraftFromProviderForm();
+    settings.providers = normalizeProviders(Object.assign({}, settings.providers || {}, draftProviders));
     // 三组 LLM 各自独立：人机对手 / 观战红方 / 观战黑方，互不污染
     settings.llm.human = {
       provider: els.setHumanProvider.value,
@@ -6275,10 +7590,56 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
     }
 
     // 设置弹窗
-    // 三组 LLM 表单的 provider 预设联动：选中即填 Base URL / 模型
-    bindProviderAutoFill(els.setHumanProvider, els.setHumanBaseUrl, els.setHumanModel);
-    bindProviderAutoFill(els.setRedProvider, els.setRedBaseUrl, els.setRedModel);
-    bindProviderAutoFill(els.setBlackProvider, els.setBlackBaseUrl, els.setBlackModel);
+    // 服务商与模型池事件绑定
+    if (els.btnProbeProvider) {
+      els.btnProbeProvider.addEventListener('click', () => {
+        syncDraftFromProviderForm();
+        runProbe(editingProviderId, null, els.provProbeStatus, els.btnProbeProvider, () => {
+          renderProviderList();
+          renderProviderModelChips();
+          populateAllProviderSelects();
+        });
+      });
+    }
+    ['provApiKey', 'provBaseUrl', 'provProtocol', 'provName'].forEach(id => {
+      if (els[id]) {
+        els[id].addEventListener('input', () => { syncDraftFromProviderForm(); renderProviderList(); });
+        els[id].addEventListener('change', () => { syncDraftFromProviderForm(); renderProviderList(); });
+      }
+    });
+    if (els.provModelFilter) {
+      els.provModelFilter.addEventListener('input', renderProviderModelChips);
+    }
+    if (els.btnAddCustomProvider) {
+      els.btnAddCustomProvider.addEventListener('click', () => {
+        syncDraftFromProviderForm();
+        const id = 'custom_' + Date.now().toString(36);
+        draftProviders[id] = {
+          id,
+          name: '自定义中转站',
+          baseUrl: '',
+          apiKey: '',
+          protocol: 'openai',
+          discoveredModels: [],
+          probedAt: '',
+          custom: true,
+        };
+        selectProviderItem(id);
+      });
+    }
+    if (els.btnDeleteCustomProvider) {
+      els.btnDeleteCustomProvider.addEventListener('click', () => {
+        const rec = draftProviders[editingProviderId];
+        if (!rec || !rec.custom) return;
+        const delId = editingProviderId;
+        delete draftProviders[delId];
+        if (settings.providers) delete settings.providers[delId];
+        selectProviderItem('opencode-go');
+        populateAllProviderSelects();
+      });
+    }
+    // 三组 LLM 表单联动（服务商 / 模型下拉 / 模型手填 / 探测 / 能力更新）
+    ['human', 'red', 'black'].forEach(p => bindSlotControls(p));
     els.setTtsProvider.addEventListener('change', () => {
       const p = global.TTS && global.TTS.getProvider(els.setTtsProvider.value);
       if (p && p.baseUrl) els.setTtsBaseUrl.value = p.baseUrl;
@@ -6286,11 +7647,14 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
       if (p && p.voices && p.voices.length) els.setTtsVoice.value = p.voices[0];
       refreshCloudVoices();
     });
-    // 三组"测试连接"：按 profile 把当前表单值临时写入 settings，再调 LLM.testConnection(profile)
-    function bindTestButton(btn, resultEl, profile, baseUrlEl, modelEl, apiKeyEl) {
+    // 三组"测试连接"：临时将草稿服务商池与表单值写入 settings，再调 LLM.testConnection(profile)
+    function bindTestButton(btn, resultEl, profile, provEl, baseUrlEl, modelEl, apiKeyEl) {
       if (!btn || !resultEl) return;
       btn.addEventListener('click', async () => {
+        syncDraftFromProviderForm();
+        settings.providers = normalizeProviders(Object.assign({}, settings.providers || {}, draftProviders));
         settings.llm[profile] = Object.assign({}, settings.llm[profile], {
+          provider: provEl ? provEl.value : settings.llm[profile].provider,
           baseUrl: baseUrlEl.value.trim(),
           model: modelEl.value.trim(),
           apiKey: apiKeyEl.value.trim(),
@@ -6311,9 +7675,9 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
         }
       });
     }
-    bindTestButton(els.btnTestHumanApi, els.apiHumanTestResult, 'human', els.setHumanBaseUrl, els.setHumanModel, els.setHumanApiKey);
-    bindTestButton(els.btnTestRedApi,   els.apiRedTestResult,   'red',   els.setRedBaseUrl,   els.setRedModel,   els.setRedApiKey);
-    bindTestButton(els.btnTestBlackApi, els.apiBlackTestResult, 'black', els.setBlackBaseUrl, els.setBlackModel, els.setBlackApiKey);
+    bindTestButton(els.btnTestHumanApi, els.apiHumanTestResult, 'human', els.setHumanProvider, els.setHumanBaseUrl, els.setHumanModel, els.setHumanApiKey);
+    bindTestButton(els.btnTestRedApi,   els.apiRedTestResult,   'red',   els.setRedProvider,   els.setRedBaseUrl,   els.setRedModel,   els.setRedApiKey);
+    bindTestButton(els.btnTestBlackApi, els.apiBlackTestResult, 'black', els.setBlackProvider, els.setBlackBaseUrl, els.setBlackModel, els.setBlackApiKey);
     // 深度思考单选组/模型输入变化 → 刷新 FC 联动警示（radio 的 change 冒泡到容器，绑容器一次即可）
     [['setHumanReasoning', 'setHumanModel'], ['setRedReasoning', 'setRedModel'], ['setBlackReasoning', 'setBlackModel']].forEach(pair => {
       pair.forEach(id => {

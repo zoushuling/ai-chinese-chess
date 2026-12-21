@@ -24,16 +24,17 @@
   /* ---------- 设置 ---------- */
   // 单组 LLM 配置模板：human=人机对手；red/black=观战红/黑 AI（可各自接不同服务商/模型）
   const DEFAULT_LLM_GROUP = {
-    provider: 'openai',
-    baseUrl: 'https://api.openai.com/v1',
-    model: 'gpt-4o-mini',
-    apiKey: '',
+    provider: 'opencode-go',
+    baseUrl: '', // 留空则自动继承 settings.providers[provider].baseUrl 或预设默认值
+    model: 'deepseek-v4-flash',
+    apiKey: '',  // 留空则自动继承 settings.providers[provider].apiKey
     useFc: true, // Function Calling（走子/悔棋/好感度调分），不支持时自动降级
-    // 深度思考两种模式，语义互相独立，均默认关闭（V0.5.3）
+    // 深度思考两种模式，语义互相独立，均默认关闭
     cotGuide: 'off',  // 模式一：本地 CoT 引导（提示词工程）off | brief | standard | deep
-    reasoning: 'off', // 模式二：推理模型参数下发 off | low | medium | high
+    reasoning: 'off', // 模式二：原生思考强度 off | on | low | medium | high | xhigh
   };
   const DEFAULT_SETTINGS = {
+    providers: {}, // { [id]: { id, name, baseUrl, apiKey, protocol, discoveredModels, probedAt, custom } }
     llm: {
       human: Object.assign({}, DEFAULT_LLM_GROUP),
       red: Object.assign({}, DEFAULT_LLM_GROUP),
@@ -64,19 +65,43 @@
   };
   const LS_SETTINGS = 'aixq_settings';
   const LEGACY_LLM_KEYS = ['provider', 'apiBaseUrl', 'apiModel', 'apiKey', 'useFunctionCalling'];
+  const VALID_REASONING = new Set(['off', 'on', 'low', 'medium', 'high', 'xhigh']);
+  /** 规整 providers 统一账号池：剔除危险键，保持安全结构 */
+  function normalizeProviders(raw) {
+    const out = {};
+    if (!raw || typeof raw !== 'object') return out;
+    for (const k of Object.keys(raw)) {
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+      const v = raw[k];
+      if (!v || typeof v !== 'object') continue;
+      out[k] = {
+        id: typeof v.id === 'string' && v.id ? v.id : k,
+        name: typeof v.name === 'string' ? v.name : k,
+        baseUrl: typeof v.baseUrl === 'string' ? v.baseUrl.trim() : '',
+        apiKey: typeof v.apiKey === 'string' ? v.apiKey.trim() : '',
+        protocol: v.protocol === 'anthropic' ? 'anthropic' : 'openai',
+        discoveredModels: Array.isArray(v.discoveredModels)
+          ? v.discoveredModels.filter(m => m && typeof m.id === 'string')
+          : [],
+        probedAt: typeof v.probedAt === 'string' ? v.probedAt : '',
+        custom: !!v.custom,
+      };
+    }
+    return out;
+  }
   /** 规整 llm 配置组：补齐缺失字段、剔除脏值（localStorage 可能被篡改/半迁移） */
   function normalizeLlm(llm) {
     const out = {};
     ['human', 'red', 'black'].forEach(k => {
       const src = (llm && typeof llm === 'object' && llm[k] && typeof llm[k] === 'object') ? llm[k] : {};
       out[k] = {
-        provider: typeof src.provider === 'string' ? src.provider : DEFAULT_LLM_GROUP.provider,
-        baseUrl: typeof src.baseUrl === 'string' ? src.baseUrl : DEFAULT_LLM_GROUP.baseUrl,
+        provider: typeof src.provider === 'string' && src.provider ? src.provider : DEFAULT_LLM_GROUP.provider,
+        baseUrl: typeof src.baseUrl === 'string' ? src.baseUrl : '',
         model: typeof src.model === 'string' ? src.model : DEFAULT_LLM_GROUP.model,
         apiKey: typeof src.apiKey === 'string' ? src.apiKey : '',
         useFc: src.useFc !== false,
         cotGuide: (src.cotGuide === 'brief' || src.cotGuide === 'standard' || src.cotGuide === 'deep') ? src.cotGuide : 'off',
-        reasoning: (src.reasoning === 'low' || src.reasoning === 'medium' || src.reasoning === 'high') ? src.reasoning : 'off',
+        reasoning: VALID_REASONING.has(src.reasoning) ? src.reasoning : 'off',
       };
     });
     return out;
@@ -86,7 +111,6 @@
     let st;
     try {
       const s = JSON.parse(localStorage.getItem(LS_SETTINGS) || 'null') || {};
-      // 过滤危险键，防止被篡改的 localStorage 污染原型（__proto__/constructor/prototype）
       const clean = {};
       for (const k of Object.keys(s)) {
         if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
@@ -94,8 +118,8 @@
       }
       st = Object.assign({}, DEFAULT_SETTINGS, clean);
       st.llm = normalizeLlm(clean.llm);
-      // 旧版（≤V0.3.x）单套全局 LLM 配置迁移：复制到三组，升级后行为不变；
-      // 仅当用户尚未产生新结构（clean.llm 缺失）时执行，防止降级安装反噬新配置
+      st.providers = normalizeProviders(clean.providers);
+      // 旧版（≤V0.3.x）单套全局 LLM 配置迁移
       if (!clean.llm && LEGACY_LLM_KEYS.some(k => clean[k] != null)) {
         const legacy = {
           provider: typeof clean.provider === 'string' ? clean.provider : st.llm.human.provider,
@@ -110,11 +134,34 @@
           black: Object.assign({}, legacy),
         };
       }
+      // V0.7.0 迁移：若尚未建立统一服务商账号池，自动从三组 llm 中回收已填的 Key 与地址
+      if (!clean.providers) {
+        ['human', 'red', 'black'].forEach(k => {
+          const g = st.llm[k];
+          if (g && g.provider && (g.apiKey || g.baseUrl)) {
+            const preset = LLM.findProviderPreset && LLM.findProviderPreset(g.provider);
+            if (!st.providers[g.provider]) {
+              st.providers[g.provider] = {
+                id: g.provider,
+                name: (preset && preset.name) || g.provider,
+                baseUrl: g.baseUrl || (preset && preset.baseUrl) || '',
+                apiKey: g.apiKey || '',
+                protocol: (preset && preset.protocol) || 'openai',
+                discoveredModels: [],
+                probedAt: '',
+                custom: !preset,
+              };
+            } else if (!st.providers[g.provider].apiKey && g.apiKey) {
+              st.providers[g.provider].apiKey = g.apiKey;
+            }
+          }
+        });
+      }
     } catch (e) {
       st = Object.assign({}, DEFAULT_SETTINGS);
       st.llm = normalizeLlm(null);
+      st.providers = {};
     }
-    // 平铺旧键一律清除（已被 llm 三组结构取代），避免新旧两份配置打架
     LEGACY_LLM_KEYS.forEach(k => delete st[k]);
     return st;
   }
@@ -139,6 +186,10 @@
       if (patch.llm && typeof patch.llm === 'object') {
         settings.llm = normalizeLlm(Object.assign({}, settings.llm, patch.llm));
         delete patch.llm;
+      }
+      if (patch.providers && typeof patch.providers === 'object') {
+        settings.providers = normalizeProviders(patch.providers);
+        delete patch.providers;
       }
       settings = Object.assign(settings, patch);
       saveSettings();
@@ -173,24 +224,29 @@
     'btnUndo', 'btnRestart', 'btnResign', 'btnHint', 'btnPause', 'chatOpponent',
     'chatMessages', 'chatInput', 'btnSend', 'btnStop', 'modeTabs',
     // 设置弹窗容器与页签
-    'settingsTabs', 'paneGeneral', 'paneHuman', 'paneSpectate', 'paneLogs',
+    'settingsTabs', 'paneGeneral', 'paneProviders', 'paneHuman', 'paneSpectate', 'paneLogs',
     'logFilterCat', 'logFilterLevel', 'logList', 'logCount', 'btnLogClear', 'btnLogExport',
     'setShowDiagnostics',
-    // 三组 LLM 表单（人机/红方/黑方） + 各自的测试按钮与结果
-    // 深度思考两种模式，各为单选组：容器 id + 档位 radio
-    //   模式一 CoT 引导：setXCot{Off,Brief,Standard,Deep}
-    //   模式二 推理模型：setXReasoning{Off,Low,Medium,High}
-    'setHumanProvider', 'setHumanBaseUrl', 'setHumanModel', 'setHumanApiKey', 'setHumanUseFc',
+    // 服务商与模型池（V0.7.0）
+    'providerList', 'btnAddCustomProvider', 'provDetailTitle', 'provDetailProto', 'provDetailHint',
+    'provCustomNameRow', 'provName', 'provApiKey', 'btnProbeProvider', 'provProbeStatus',
+    'provAdvBox', 'provBaseUrl', 'provProtocol', 'provDeleteRow', 'btnDeleteCustomProvider',
+    'provModelsCount', 'provModelFilter', 'provModelChips',
+    // 三组 LLM 表单（人机/红方/黑方） + 各自的探测/能力/测试控件
+    'setHumanProvider', 'setHumanModelSelect', 'setHumanBaseUrl', 'setHumanModel', 'setHumanApiKey', 'setHumanUseFc',
+    'btnProbeHuman', 'capBadgeHuman', 'capNoteHuman', 'fcWarnHuman',
     'setHumanCot', 'setHumanCotOff', 'setHumanCotBrief', 'setHumanCotStandard', 'setHumanCotDeep',
-    'setHumanReasoning', 'setHumanReasoningOff', 'setHumanReasoningLow', 'setHumanReasoningMedium', 'setHumanReasoningHigh',
+    'setHumanReasoning', 'setHumanReasoningOff', 'setHumanReasoningOn', 'setHumanReasoningLow', 'setHumanReasoningMedium', 'setHumanReasoningHigh', 'setHumanReasoningXhigh',
     'btnTestHumanApi', 'apiHumanTestResult',
-    'setRedProvider',   'setRedBaseUrl',   'setRedModel',   'setRedApiKey',   'setRedUseFc',
+    'setRedProvider', 'setRedModelSelect', 'setRedBaseUrl', 'setRedModel', 'setRedApiKey', 'setRedUseFc',
+    'btnProbeRed', 'capBadgeRed', 'capNoteRed', 'fcWarnRed',
     'setRedCot', 'setRedCotOff', 'setRedCotBrief', 'setRedCotStandard', 'setRedCotDeep',
-    'setRedReasoning', 'setRedReasoningOff', 'setRedReasoningLow', 'setRedReasoningMedium', 'setRedReasoningHigh',
-    'btnTestRedApi',   'apiRedTestResult',
-    'setBlackProvider', 'setBlackBaseUrl', 'setBlackModel', 'setBlackApiKey', 'setBlackUseFc',
+    'setRedReasoning', 'setRedReasoningOff', 'setRedReasoningOn', 'setRedReasoningLow', 'setRedReasoningMedium', 'setRedReasoningHigh', 'setRedReasoningXhigh',
+    'btnTestRedApi', 'apiRedTestResult',
+    'setBlackProvider', 'setBlackModelSelect', 'setBlackBaseUrl', 'setBlackModel', 'setBlackApiKey', 'setBlackUseFc',
+    'btnProbeBlack', 'capBadgeBlack', 'capNoteBlack', 'fcWarnBlack',
     'setBlackCot', 'setBlackCotOff', 'setBlackCotBrief', 'setBlackCotStandard', 'setBlackCotDeep',
-    'setBlackReasoning', 'setBlackReasoningOff', 'setBlackReasoningLow', 'setBlackReasoningMedium', 'setBlackReasoningHigh',
+    'setBlackReasoning', 'setBlackReasoningOff', 'setBlackReasoningOn', 'setBlackReasoningLow', 'setBlackReasoningMedium', 'setBlackReasoningHigh', 'setBlackReasoningXhigh',
     'btnTestBlackApi', 'apiBlackTestResult',
     // 一般设置字段（页签"一般设置"）
     'setAiPersona', 'setPlayerColor', 'setDifficulty', 'setMaxUndo',
@@ -212,7 +268,7 @@
    * 模式二 推理模型（供应商原生思考通道）：off | low | medium | high
    * 两者语义独立、各自持久化，不互相覆盖。
    */
-  const R_LEVELS = ['off', 'low', 'medium', 'high'];
+  const R_LEVELS = ['off', 'on', 'low', 'medium', 'high', 'xhigh'];
   const COT_LEVELS = ['off', 'brief', 'standard', 'deep'];
 
   /** radio 组元素 id；group 传 'Reasoning' | 'Cot' */
@@ -1037,74 +1093,445 @@
     openModal('modalConfirm');
   }
 
-  /* 设置弹窗 */
-  /** 向指定 select 注入 LLM 服务商预设（OpenAI 兼容格式）。 */
-  function fillProviderOptions(sel) {
-    if (!sel) return;
-    sel.innerHTML = '';
-    LLM.PROVIDERS.forEach(p => {
-      const o = document.createElement('option');
-      o.value = p.id; o.textContent = p.name;
-      sel.appendChild(o);
+  /* ============================================================
+   * 服务商与模型池（V0.7.0 · Antigravity / DSH 风格）
+   * ============================================================ */
+  let editingProviderId = 'opencode-go';
+  let draftProviders = {}; // 设置弹窗内的草稿，保存时一次性落盘
+
+  function ensureDraftProvider(id) {
+    if (draftProviders[id]) return draftProviders[id];
+    const preset = LLM.findProviderPreset && LLM.findProviderPreset(id);
+    const saved = settings.providers && settings.providers[id];
+    draftProviders[id] = {
+      id,
+      name: (saved && saved.name) || (preset && preset.name) || id,
+      baseUrl: (saved && saved.baseUrl) || (preset && preset.baseUrl) || '',
+      apiKey: (saved && saved.apiKey) || '',
+      protocol: (saved && saved.protocol) || (preset && preset.protocol) || 'openai',
+      discoveredModels: (saved && Array.isArray(saved.discoveredModels)) ? saved.discoveredModels.slice() : [],
+      probedAt: (saved && saved.probedAt) || '',
+      custom: saved ? !!saved.custom : !preset,
+    };
+    return draftProviders[id];
+  }
+
+  function allProviderItems() {
+    const out = [];
+    const seen = new Set();
+    (LLM.PROVIDERS || []).forEach(p => {
+      seen.add(p.id);
+      const rec = draftProviders[p.id] || (settings.providers && settings.providers[p.id]);
+      out.push({
+        id: p.id,
+        name: (rec && rec.name) || p.name,
+        group: p.group || 'other',
+        protocol: (rec && rec.protocol) || p.protocol || 'openai',
+        configured: !!(rec && rec.apiKey),
+        modelCount: (rec && Array.isArray(rec.discoveredModels) && rec.discoveredModels.length)
+          ? rec.discoveredModels.length
+          : (Array.isArray(p.models) ? p.models.length : 0),
+        custom: false,
+      });
+    });
+    const pool = Object.assign({}, settings.providers || {}, draftProviders);
+    Object.keys(pool).forEach(id => {
+      if (seen.has(id)) return;
+      const rec = pool[id];
+      if (!rec) return;
+      out.push({
+        id,
+        name: rec.name || id,
+        group: 'custom',
+        protocol: rec.protocol || 'openai',
+        configured: !!rec.apiKey,
+        modelCount: Array.isArray(rec.discoveredModels) ? rec.discoveredModels.length : 0,
+        custom: true,
+      });
+    });
+    return out;
+  }
+
+  /** 返回某服务商当前可用模型能力数组（探测结果优先，否则回退预设精选） */
+  function modelsForProvider(id) {
+    const rec = draftProviders[id] || (settings.providers && settings.providers[id]);
+    if (rec && Array.isArray(rec.discoveredModels) && rec.discoveredModels.length) {
+      return rec.discoveredModels;
+    }
+    const preset = LLM.findProviderPreset && LLM.findProviderPreset(id);
+    if (preset && Array.isArray(preset.models)) {
+      return preset.models.map(mid => LLM.detectModelCapabilities(mid, null));
+    }
+    return [];
+  }
+
+  function findModelMeta(providerId, modelId) {
+    const list = modelsForProvider(providerId);
+    const hit = list.find(m => m && m.id === modelId);
+    return hit || LLM.detectModelCapabilities(modelId, null);
+  }
+
+  function renderProviderList() {
+    const box = els.providerList;
+    if (!box) return;
+    box.innerHTML = '';
+    const items = allProviderItems();
+    const order = ['featured', 'global', 'china', 'relay', 'custom'];
+    const labels = LLM.GROUP_LABELS || {};
+    order.forEach(gKey => {
+      const groupItems = items.filter(x => x.group === gKey);
+      if (!groupItems.length) return;
+      const head = document.createElement('div');
+      head.className = 'prov-group-title';
+      head.textContent = labels[gKey] || gKey;
+      box.appendChild(head);
+      groupItems.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'prov-item' + (item.id === editingProviderId ? ' active' : '');
+        const dot = document.createElement('span');
+        dot.className = 'prov-dot' + (item.configured ? ' on' : '');
+        const nm = document.createElement('span');
+        nm.className = 'prov-item-name';
+        nm.textContent = item.name;
+        const cnt = document.createElement('span');
+        cnt.className = 'prov-count';
+        cnt.textContent = item.modelCount ? String(item.modelCount) : '';
+        row.appendChild(dot);
+        row.appendChild(nm);
+        if (item.modelCount) row.appendChild(cnt);
+        row.addEventListener('click', () => {
+          syncDraftFromProviderForm();
+          selectProviderItem(item.id);
+        });
+        box.appendChild(row);
+      });
     });
   }
-  /** 向指定 select 注入 LLM 服务商预设（OpenAI 兼容格式），被下方三个 useFc 分支复用 */
+
+  function renderProviderModelChips() {
+    const box = els.provModelChips;
+    if (!box) return;
+    const filter = String((els.provModelFilter && els.provModelFilter.value) || '').trim().toLowerCase();
+    const list = modelsForProvider(editingProviderId);
+    const filtered = filter ? list.filter(m => m.id.toLowerCase().includes(filter)) : list;
+    if (els.provModelsCount) {
+      const rec = ensureDraftProvider(editingProviderId);
+      const tag = rec.discoveredModels.length ? '已探测' : '预设精选';
+      els.provModelsCount.textContent = `（${tag} ${filtered.length}/${list.length}）`;
+    }
+    box.innerHTML = '';
+    if (!filtered.length) {
+      const empty = document.createElement('span');
+      empty.className = 'hint';
+      empty.textContent = list.length ? '没有匹配的模型' : '填写 API Key 后点击「🔍 探测模型」即可自动拉取可用列表。';
+      box.appendChild(empty);
+      return;
+    }
+    filtered.slice(0, 80).forEach(m => {
+      const chip = document.createElement('span');
+      chip.className = 'm-chip' + (m.reasoningType === 'none' ? ' is-std' : '');
+      const idSpan = document.createElement('span');
+      idSpan.textContent = m.id;
+      const tagSpan = document.createElement('span');
+      tagSpan.className = 'm-tag';
+      tagSpan.textContent = m.badge || '⚡ 标准';
+      chip.appendChild(idSpan);
+      chip.appendChild(tagSpan);
+      box.appendChild(chip);
+    });
+  }
+
+  function selectProviderItem(id) {
+    editingProviderId = id;
+    const rec = ensureDraftProvider(id);
+    const preset = LLM.findProviderPreset && LLM.findProviderPreset(id);
+    if (els.provDetailTitle) els.provDetailTitle.textContent = rec.name || id;
+    if (els.provDetailProto) els.provDetailProto.textContent = rec.protocol === 'anthropic' ? 'Anthropic /messages' : 'OpenAI 兼容';
+    if (els.provDetailHint) els.provDetailHint.textContent = (preset && preset.hint) || '自定义中转网关，请在高级选项核对 Base URL 与协议类型。';
+    if (els.provCustomNameRow) els.provCustomNameRow.style.display = rec.custom ? '' : 'none';
+    if (els.provDeleteRow) els.provDeleteRow.style.display = rec.custom ? '' : 'none';
+    if (els.provName) els.provName.value = rec.name || '';
+    if (els.provApiKey) els.provApiKey.value = rec.apiKey || '';
+    if (els.provBaseUrl) els.provBaseUrl.value = rec.baseUrl || '';
+    if (els.provProtocol) els.provProtocol.value = rec.protocol === 'anthropic' ? 'anthropic' : 'openai';
+    if (els.provAdvBox) {
+      // 自定义/One-API 且尚未填写地址时自动展开高级选项，减少摸索
+      if ((rec.custom || id === 'oneapi' || id === 'custom') && !rec.baseUrl) {
+        els.provAdvBox.open = true;
+      }
+    }
+    if (els.provProbeStatus) {
+      els.provProbeStatus.textContent = rec.probedAt
+        ? `✅ 上次探测：${rec.discoveredModels.length} 个模型（${rec.probedAt.slice(11, 19)}）`
+        : (rec.apiKey ? '已保存 API Key，可点击「探测模型」拉取最新列表。' : '');
+      els.provProbeStatus.style.color = '';
+    }
+    renderProviderList();
+    renderProviderModelChips();
+  }
+
+  function syncDraftFromProviderForm() {
+    if (!editingProviderId || !els.provApiKey) return;
+    const rec = ensureDraftProvider(editingProviderId);
+    rec.apiKey = els.provApiKey.value.trim();
+    if (els.provBaseUrl) rec.baseUrl = els.provBaseUrl.value.trim();
+    if (els.provProtocol) rec.protocol = els.provProtocol.value === 'anthropic' ? 'anthropic' : 'openai';
+    if (rec.custom && els.provName && els.provName.value.trim()) rec.name = els.provName.value.trim();
+    if (els.provDetailTitle) els.provDetailTitle.textContent = rec.name;
+    if (els.provDetailProto) els.provDetailProto.textContent = rec.protocol === 'anthropic' ? 'Anthropic /messages' : 'OpenAI 兼容';
+  }
+
+  async function runProbe(providerId, overrideOpts, statusEl, btnEl, onSuccess) {
+    const rec = ensureDraftProvider(providerId);
+    const preset = LLM.findProviderPreset && LLM.findProviderPreset(providerId);
+    const apiKey = (overrideOpts && overrideOpts.apiKey) || rec.apiKey || '';
+    const baseUrl = (overrideOpts && overrideOpts.baseUrl) || rec.baseUrl || (preset && preset.baseUrl) || '';
+    const protocol = (overrideOpts && overrideOpts.protocol) || rec.protocol || (preset && preset.protocol) || 'openai';
+    if (statusEl) {
+      statusEl.textContent = '⏳ 正在探测可用模型…';
+      statusEl.style.color = '#999';
+    }
+    if (btnEl) btnEl.disabled = true;
+    try {
+      const res = await LLM.probeProvider({ provider: providerId, baseUrl, apiKey, protocol });
+      rec.discoveredModels = res.models || [];
+      rec.probedAt = new Date().toISOString();
+      if (apiKey && !rec.apiKey) rec.apiKey = apiKey;
+      if (baseUrl && !rec.baseUrl) rec.baseUrl = baseUrl;
+      if (statusEl) {
+        if (res.source === 'fallback') {
+          statusEl.textContent = '⚠️ ' + res.warning + `（${rec.discoveredModels.length} 个模型）`;
+          statusEl.style.color = '#e8b45a';
+        } else {
+          statusEl.textContent = `✅ 探测成功：共发现 ${rec.discoveredModels.length} 个对话模型`;
+          statusEl.style.color = '#6fcf97';
+        }
+      }
+      if (onSuccess) onSuccess(res);
+    } catch (e) {
+      if (statusEl) {
+        statusEl.textContent = '❌ ' + (e.message || e);
+        statusEl.style.color = '#ff9b9b';
+      }
+    } finally {
+      if (btnEl) btnEl.disabled = false;
+    }
+  }
+
+  /* 设置弹窗：三组槽位联动 */
+  /** 向指定 select 注入 LLM 服务商（已配置 Key 的置顶标星，其余分组） */
+  function fillProviderOptions(sel) {
+    if (!sel) return;
+    const prev = sel.value;
+    sel.innerHTML = '';
+    const items = allProviderItems();
+    const configured = items.filter(x => x.configured);
+    const makeOpt = item => {
+      const o = document.createElement('option');
+      o.value = item.id;
+      o.textContent = (item.configured ? '✅ ' : '') + item.name;
+      return o;
+    };
+    if (configured.length) {
+      const og = document.createElement('optgroup');
+      og.label = '已配置 API Key';
+      configured.forEach(item => og.appendChild(makeOpt(item)));
+      sel.appendChild(og);
+    }
+    const labels = LLM.GROUP_LABELS || {};
+    ['featured', 'global', 'china', 'relay', 'custom'].forEach(gKey => {
+      const grp = items.filter(x => x.group === gKey);
+      if (!grp.length) return;
+      const og = document.createElement('optgroup');
+      og.label = labels[gKey] || gKey;
+      grp.forEach(item => og.appendChild(makeOpt(item)));
+      sel.appendChild(og);
+    });
+    if (prev) sel.value = prev;
+  }
   function populateAllProviderSelects() {
     fillProviderOptions(els.setHumanProvider);
     fillProviderOptions(els.setRedProvider);
     fillProviderOptions(els.setBlackProvider);
   }
-  /** 选中 provider 预设即自动填 Base URL 与模型（按 profile 路由到对应三个输入框） */
-  function bindProviderAutoFill(sel, baseUrlEl, modelEl) {
-    if (!sel || !baseUrlEl || !modelEl) return;
-    sel.addEventListener('change', () => {
-      const p = LLM.PROVIDERS.find(x => x.id === sel.value);
-      if (p && p.baseUrl) { baseUrlEl.value = p.baseUrl; modelEl.value = p.model; }
-    });
+
+  function fillSlotModelSelect(profile) {
+    const key = profile.charAt(0).toUpperCase() + profile.slice(1);
+    const provSel = els['set' + key + 'Provider'];
+    const modSel = els['set' + key + 'ModelSelect'];
+    const modInput = els['set' + key + 'Model'];
+    if (!provSel || !modSel) return;
+    const provId = provSel.value;
+    const list = modelsForProvider(provId);
+    modSel.innerHTML = '';
+    if (!list.length) {
+      const o = document.createElement('option');
+      o.value = '';
+      o.textContent = '（暂无列表，请点「探测」或下方手填）';
+      modSel.appendChild(o);
+    } else {
+      list.forEach(m => {
+        const o = document.createElement('option');
+        o.value = m.id;
+        o.textContent = `${m.id}  [${m.badge || '标准'}]`;
+        modSel.appendChild(o);
+      });
+    }
+    const customOpt = document.createElement('option');
+    customOpt.value = '__custom__';
+    customOpt.textContent = '✏️ 手动输入其他模型 ID…';
+    modSel.appendChild(customOpt);
+    const cur = modInput ? modInput.value.trim() : '';
+    if (cur && list.some(m => m.id === cur)) {
+      modSel.value = cur;
+    } else if (cur) {
+      modSel.value = '__custom__';
+    } else if (list.length) {
+      modSel.value = list[0].id;
+      if (modInput) modInput.value = list[0].id;
+    }
   }
-  /** 推理模型 × 函数调用联动警示：开推理且模型名可嗅探为推理形态时，提示 FC 将自动降级 */
+
+  /** 动态更新该槽位的模型能力徽标、可用思考档位单选按钮与 FC 警示 */
+  function updateSlotCapabilities(profile) {
+    const key = profile.charAt(0).toUpperCase() + profile.slice(1);
+    const provSel = els['set' + key + 'Provider'];
+    const modInput = els['set' + key + 'Model'];
+    const badge = els['capBadge' + key];
+    const note = els['capNote' + key];
+    const warn = els['fcWarn' + key];
+    if (!modInput) return;
+
+    const provId = provSel ? provSel.value : 'openai';
+    const modelId = String(modInput.value || '').trim();
+    const cap = findModelMeta(provId, modelId);
+
+    if (badge) {
+      badge.textContent = cap.badge || '⚡ 标准';
+      badge.className = 'cap-badge ' + (cap.reasoningType === 'none' ? 'is-std' : 'is-think');
+    }
+    if (note) {
+      note.textContent = cap.note || '';
+    }
+
+    // 根据模型实际支持的思考档位动态启用/禁用 radio（always 则全禁用提示内建）
+    const allowed = new Set(cap.reasoningType === 'always' ? ['off'] : (cap.reasoningLevels || ['off']));
+    let curVal = reasoningValue(profile);
+    if (!allowed.has(curVal) && curVal !== 'off') {
+      if (allowed.has('on')) curVal = 'on';
+      else if (allowed.has('medium')) curVal = 'medium';
+      else curVal = 'off';
+      setReasoningRadio(profile, curVal);
+    }
+    R_LEVELS.forEach(lv => {
+      const radio = els[radioId(profile, 'Reasoning', lv)];
+      if (!radio) return;
+      const enabled = allowed.has(lv);
+      radio.disabled = !enabled;
+      if (radio.parent && radio.parent.classList) {
+        radio.parent.classList.toggle('is-disabled', !enabled);
+      } else if (radio.parentElement && radio.parentElement.classList) {
+        radio.parentElement.classList.toggle('is-disabled', !enabled);
+      }
+    });
+
+    // FC 联动警示：已知不支持或不可靠支持 FC 的推理形态
+    if (warn) {
+      const reasoning = reasoningValue(profile);
+      const shouldWarn = !cap.supportsFc || (reasoning !== 'off' && /reasoner|(^|[-_/])o[13](-|$)|gpt-5/i.test(modelId));
+      warn.classList.toggle('hidden', !shouldWarn);
+    }
+  }
+
   function updateFcWarnings() {
-    ['human', 'red', 'black'].forEach(p => {
-      const key = p.charAt(0).toUpperCase() + p.slice(1);
-      const warn = els['fcWarn' + key];
-      if (!warn) return;
-      const model = String(els['set' + key + 'Model'].value || '');
-      const reasoning = reasoningValue(p);
-      const on = reasoning !== 'off';
-      // 已知与 Function Calling 不兼容或不可靠的推理形态
-      const reasoner = /reasoner/.test(model) || /(^|[-_])o[13](-|$)|^o3|gpt-5/.test(model);
-      warn.classList.toggle('hidden', !(on && reasoner));
-    });
+    ['human', 'red', 'black'].forEach(p => updateSlotCapabilities(p));
   }
+
+  function bindSlotControls(profile) {
+    const key = profile.charAt(0).toUpperCase() + profile.slice(1);
+    const provSel = els['set' + key + 'Provider'];
+    const modSel = els['set' + key + 'ModelSelect'];
+    const modInput = els['set' + key + 'Model'];
+    const baseEl = els['set' + key + 'BaseUrl'];
+    const keyEl = els['set' + key + 'ApiKey'];
+    const probeBtn = els['btnProbe' + key];
+    const resultEl = els['api' + key + 'TestResult'];
+
+    if (provSel) {
+      provSel.addEventListener('change', () => {
+        const preset = LLM.findProviderPreset && LLM.findProviderPreset(provSel.value);
+        const list = modelsForProvider(provSel.value);
+        const nextModel = (list[0] && list[0].id) || (preset && preset.model) || '';
+        if (modInput) modInput.value = nextModel;
+        fillSlotModelSelect(profile);
+        updateSlotCapabilities(profile);
+      });
+    }
+    if (modSel) {
+      modSel.addEventListener('change', () => {
+        if (modSel.value && modSel.value !== '__custom__' && modInput) {
+          modInput.value = modSel.value;
+          updateSlotCapabilities(profile);
+        }
+      });
+    }
+    if (modInput) {
+      modInput.addEventListener('input', () => {
+        updateSlotCapabilities(profile);
+      });
+      modInput.addEventListener('change', () => {
+        fillSlotModelSelect(profile);
+        updateSlotCapabilities(profile);
+      });
+    }
+    if (probeBtn) {
+      probeBtn.addEventListener('click', () => {
+        const provId = provSel ? provSel.value : 'openai';
+        runProbe(
+          provId,
+          {
+            apiKey: keyEl ? keyEl.value.trim() : '',
+            baseUrl: baseEl ? baseEl.value.trim() : '',
+          },
+          resultEl,
+          probeBtn,
+          () => {
+            fillSlotModelSelect(profile);
+            updateSlotCapabilities(profile);
+            renderProviderList();
+            if (editingProviderId === provId) renderProviderModelChips();
+          }
+        );
+      });
+    }
+  }
+
   function openSettings() {
     refreshVoiceSelects();
     populateTtsProvider();
     refreshCloudVoices();
     renderAffinityList();
+    // 拷贝当前服务商池为弹窗草稿（点取消不污染已保存配置）
+    draftProviders = JSON.parse(JSON.stringify(settings.providers || {}));
+    const llm = settings.llm;
+    const initProv = (llm.human && llm.human.provider) || 'opencode-go';
+    editingProviderId = initProv;
+    selectProviderItem(editingProviderId);
     // 三组 LLM 互不污染：分别填到各自字段
     populateAllProviderSelects();
-    const llm = settings.llm;
-    els.setHumanProvider.value = llm.human.provider;
-    els.setHumanBaseUrl.value = llm.human.baseUrl || '';
-    els.setHumanModel.value = llm.human.model || '';
-    els.setHumanApiKey.value = llm.human.apiKey || '';
-    els.setHumanUseFc.checked = llm.human.useFc !== false;
-    setCotRadio('human', llm.human.cotGuide);
-    setReasoningRadio('human', llm.human.reasoning);
-    els.setRedProvider.value = llm.red.provider;
-    els.setRedBaseUrl.value = llm.red.baseUrl || '';
-    els.setRedModel.value = llm.red.model || '';
-    els.setRedApiKey.value = llm.red.apiKey || '';
-    els.setRedUseFc.checked = llm.red.useFc !== false;
-    setCotRadio('red', llm.red.cotGuide);
-    setReasoningRadio('red', llm.red.reasoning);
-    els.setBlackProvider.value = llm.black.provider;
-    els.setBlackBaseUrl.value = llm.black.baseUrl || '';
-    els.setBlackModel.value = llm.black.model || '';
-    els.setBlackApiKey.value = llm.black.apiKey || '';
-    els.setBlackUseFc.checked = llm.black.useFc !== false;
-    setCotRadio('black', llm.black.cotGuide);
-    setReasoningRadio('black', llm.black.reasoning);
+    ['human', 'red', 'black'].forEach(p => {
+      const k = p.charAt(0).toUpperCase() + p.slice(1);
+      els['set' + k + 'Provider'].value = llm[p].provider;
+      els['set' + k + 'BaseUrl'].value = llm[p].baseUrl || '';
+      els['set' + k + 'Model'].value = llm[p].model || '';
+      els['set' + k + 'ApiKey'].value = llm[p].apiKey || '';
+      els['set' + k + 'UseFc'].checked = llm[p].useFc !== false;
+      setCotRadio(p, llm[p].cotGuide);
+      setReasoningRadio(p, llm[p].reasoning);
+      fillSlotModelSelect(p);
+      els['api' + k + 'TestResult'].textContent = '';
+      els['api' + k + 'TestResult'].style.color = '';
+    });
     setTimeoutRadio(settings.llmTimeout != null ? settings.llmTimeout : 60);
     els.setDifficulty.value = String(settings.difficulty);
     els.setPlayerColor.value = settings.playerColor;
@@ -1125,23 +1552,31 @@
     els.setTtsModel.value = settings.ttsModel || 'tts-1';
     els.setTtsVoice.value = settings.ttsVoice || 'alloy';
     els.setTtsBrowserVoice.value = settings.ttsBrowserVoice || 'auto';
-    // 清空三组测试结果
-    els.apiHumanTestResult.textContent = '';
-    els.apiRedTestResult.textContent = '';
-    els.apiBlackTestResult.textContent = '';
-    els.apiHumanTestResult.style.color = '';
-    els.apiRedTestResult.style.color = '';
-    els.apiBlackTestResult.style.color = '';
     updateFcWarnings();
     if (els.setShowDiagnostics) els.setShowDiagnostics.checked = settings.showDiagnostics === true;
     renderLogs();
     openModal('modalSettings');
-    // 打开时回到"一般设置"页签（避免上次停在 LLM 页签被误改）
     if (global.SettingsTabs && els.settingsTabs && els.paneGeneral && els.paneHuman && els.paneSpectate && els.paneLogs) {
+      const panes = { general: els.paneGeneral, human: els.paneHuman, spectate: els.paneSpectate, logs: els.paneLogs };
+      if (els.paneProviders) panes.providers = els.paneProviders;
       global.SettingsTabs.init({
         tabsRoot: els.settingsTabs,
-        panes: { general: els.paneGeneral, human: els.paneHuman, spectate: els.paneSpectate, logs: els.paneLogs },
+        panes,
         initial: 'general',
+        onChange: tab => {
+          if (tab === 'human' || tab === 'spectate') {
+            syncDraftFromProviderForm();
+            populateAllProviderSelects();
+            ['human', 'red', 'black'].forEach(p => {
+              const k = p.charAt(0).toUpperCase() + p.slice(1);
+              if (els['set' + k + 'Provider']) els['set' + k + 'Provider'].value = els['set' + k + 'Provider'].value || settings.llm[p].provider;
+              fillSlotModelSelect(p);
+              updateSlotCapabilities(p);
+            });
+          } else if (tab === 'providers') {
+            selectProviderItem(editingProviderId);
+          }
+        },
       });
     }
   }
@@ -1190,6 +1625,8 @@
     });
   }
   function saveSettingsFromModal() {
+    syncDraftFromProviderForm();
+    settings.providers = normalizeProviders(Object.assign({}, settings.providers || {}, draftProviders));
     // 三组 LLM 各自独立：人机对手 / 观战红方 / 观战黑方，互不污染
     settings.llm.human = {
       provider: els.setHumanProvider.value,
@@ -1503,10 +1940,56 @@
     }
 
     // 设置弹窗
-    // 三组 LLM 表单的 provider 预设联动：选中即填 Base URL / 模型
-    bindProviderAutoFill(els.setHumanProvider, els.setHumanBaseUrl, els.setHumanModel);
-    bindProviderAutoFill(els.setRedProvider, els.setRedBaseUrl, els.setRedModel);
-    bindProviderAutoFill(els.setBlackProvider, els.setBlackBaseUrl, els.setBlackModel);
+    // 服务商与模型池事件绑定
+    if (els.btnProbeProvider) {
+      els.btnProbeProvider.addEventListener('click', () => {
+        syncDraftFromProviderForm();
+        runProbe(editingProviderId, null, els.provProbeStatus, els.btnProbeProvider, () => {
+          renderProviderList();
+          renderProviderModelChips();
+          populateAllProviderSelects();
+        });
+      });
+    }
+    ['provApiKey', 'provBaseUrl', 'provProtocol', 'provName'].forEach(id => {
+      if (els[id]) {
+        els[id].addEventListener('input', () => { syncDraftFromProviderForm(); renderProviderList(); });
+        els[id].addEventListener('change', () => { syncDraftFromProviderForm(); renderProviderList(); });
+      }
+    });
+    if (els.provModelFilter) {
+      els.provModelFilter.addEventListener('input', renderProviderModelChips);
+    }
+    if (els.btnAddCustomProvider) {
+      els.btnAddCustomProvider.addEventListener('click', () => {
+        syncDraftFromProviderForm();
+        const id = 'custom_' + Date.now().toString(36);
+        draftProviders[id] = {
+          id,
+          name: '自定义中转站',
+          baseUrl: '',
+          apiKey: '',
+          protocol: 'openai',
+          discoveredModels: [],
+          probedAt: '',
+          custom: true,
+        };
+        selectProviderItem(id);
+      });
+    }
+    if (els.btnDeleteCustomProvider) {
+      els.btnDeleteCustomProvider.addEventListener('click', () => {
+        const rec = draftProviders[editingProviderId];
+        if (!rec || !rec.custom) return;
+        const delId = editingProviderId;
+        delete draftProviders[delId];
+        if (settings.providers) delete settings.providers[delId];
+        selectProviderItem('opencode-go');
+        populateAllProviderSelects();
+      });
+    }
+    // 三组 LLM 表单联动（服务商 / 模型下拉 / 模型手填 / 探测 / 能力更新）
+    ['human', 'red', 'black'].forEach(p => bindSlotControls(p));
     els.setTtsProvider.addEventListener('change', () => {
       const p = global.TTS && global.TTS.getProvider(els.setTtsProvider.value);
       if (p && p.baseUrl) els.setTtsBaseUrl.value = p.baseUrl;
@@ -1514,11 +1997,14 @@
       if (p && p.voices && p.voices.length) els.setTtsVoice.value = p.voices[0];
       refreshCloudVoices();
     });
-    // 三组"测试连接"：按 profile 把当前表单值临时写入 settings，再调 LLM.testConnection(profile)
-    function bindTestButton(btn, resultEl, profile, baseUrlEl, modelEl, apiKeyEl) {
+    // 三组"测试连接"：临时将草稿服务商池与表单值写入 settings，再调 LLM.testConnection(profile)
+    function bindTestButton(btn, resultEl, profile, provEl, baseUrlEl, modelEl, apiKeyEl) {
       if (!btn || !resultEl) return;
       btn.addEventListener('click', async () => {
+        syncDraftFromProviderForm();
+        settings.providers = normalizeProviders(Object.assign({}, settings.providers || {}, draftProviders));
         settings.llm[profile] = Object.assign({}, settings.llm[profile], {
+          provider: provEl ? provEl.value : settings.llm[profile].provider,
           baseUrl: baseUrlEl.value.trim(),
           model: modelEl.value.trim(),
           apiKey: apiKeyEl.value.trim(),
@@ -1539,9 +2025,9 @@
         }
       });
     }
-    bindTestButton(els.btnTestHumanApi, els.apiHumanTestResult, 'human', els.setHumanBaseUrl, els.setHumanModel, els.setHumanApiKey);
-    bindTestButton(els.btnTestRedApi,   els.apiRedTestResult,   'red',   els.setRedBaseUrl,   els.setRedModel,   els.setRedApiKey);
-    bindTestButton(els.btnTestBlackApi, els.apiBlackTestResult, 'black', els.setBlackBaseUrl, els.setBlackModel, els.setBlackApiKey);
+    bindTestButton(els.btnTestHumanApi, els.apiHumanTestResult, 'human', els.setHumanProvider, els.setHumanBaseUrl, els.setHumanModel, els.setHumanApiKey);
+    bindTestButton(els.btnTestRedApi,   els.apiRedTestResult,   'red',   els.setRedProvider,   els.setRedBaseUrl,   els.setRedModel,   els.setRedApiKey);
+    bindTestButton(els.btnTestBlackApi, els.apiBlackTestResult, 'black', els.setBlackProvider, els.setBlackBaseUrl, els.setBlackModel, els.setBlackApiKey);
     // 深度思考单选组/模型输入变化 → 刷新 FC 联动警示（radio 的 change 冒泡到容器，绑容器一次即可）
     [['setHumanReasoning', 'setHumanModel'], ['setRedReasoning', 'setRedModel'], ['setBlackReasoning', 'setBlackModel']].forEach(pair => {
       pair.forEach(id => {

@@ -70,11 +70,7 @@
 │   ├── llm-reasoning-support.md       Reasoning-model integration design — covers mode 2 of deep thinking only
 │   ├── dsh-plugin-feasibility.md      DSH plugin feasibility analysis (Chinese)
 │   └── dsh-plugin-redesign-plan.md    DSH plugin redesign & rollout plan (Chinese)
-├── dsh-plugin/             DSH plugin package (dsh-xiangqi): pure rules sharing, AI-vs-AI orchestration, dsh-soul-md persona integration
-│   ├── index.js / package.json / cordis.patch.yml / README.md
-│   ├── lib/                rules, store, orchestrator, persona-bridge, tools, commands, routes
-│   ├── client/client.js    Right sidebar tab + lobby panel (buildless React)
-│   └── tests/selftest.mjs  Plugin self-test + critical-loop regression tests (20 items)
+├── dsh-plugin/             Redirect README pointing to standalone repo https://github.com/zoushuling/dsh-xiangqi
 ├── .gitattributes          Line-ending rules; pins ai-chinese-chess.html to LF
 └── .gitignore              Local caches, outputs/, secrets, editor scratch — never commit
 ├── .github/workflows/
@@ -87,6 +83,7 @@
 │   ├── test_llm_reasoning.js  Reasoning-model param dispatch tests (node tests/test_llm_reasoning.js)
 │   ├── test_cot_guide.js   CoT-guide scaffolding tests (node tests/test_cot_guide.js)
 │   ├── test_logger.js      Runtime-log module tests (node tests/test_logger.js)
+│   ├── test_providers.js   Provider presets, model probing, capability detection & Anthropic protocol tests
 │   ├── test_react_judge.js Good/blunder move verdict tests (node tests/test_react_judge.js)
 │   ├── smoke_dom.js        DOM-stub smoke tests (node tests/smoke_dom.js)
 │   ├── bench_engine.js     Engine benchmark: perf/tactics/self-play (manual, not in CI)

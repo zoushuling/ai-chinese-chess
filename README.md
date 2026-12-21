@@ -3,7 +3,9 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![在线试玩](https://img.shields.io/badge/在线试玩-GitHub%20Pages-blue.svg)](https://zoushuling.github.io/ai-chinese-chess/)
 [![纯前端 零依赖](https://img.shields.io/badge/纯前端-零依赖-orange.svg)](scripts/serve.js)
-[![测试 416 项](https://img.shields.io/badge/测试-416%20项-brightgreen.svg)](tests/)
+[![测试 425 项](https://img.shields.io/badge/测试-425%20项-brightgreen.svg)](tests/)
+
+> 🧩 **正式版 DSH 插件已独立拆分至新仓库**：后续核心迭代在 [**zoushuling/dsh-xiangqi**](https://github.com/zoushuling/dsh-xiangqi) 进行（纯模型原生推理、双会话机机对战、交互式 SVG 棋盘与 `dsh-soul-md` 人设卡集成），支持 `dsh plugin add github:zoushuling/dsh-xiangqi` 一键安装。本仓库定位为**免安装网页在线试玩版**。
 
 <p align="center">
   <img src="docs/assets/game-preview.png" alt="AI 对话象棋界面预览" width="760"/>

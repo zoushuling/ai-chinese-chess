@@ -379,6 +379,88 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 700; font-size: 13px
 
 .hidden { display: none !important; }
 
+/* ---------- 服务商与模型池（V0.7.0） ---------- */
+.prov-layout {
+  display: grid; grid-template-columns: 225px minmax(0, 1fr); gap: 14px;
+  min-height: 360px; margin-top: 8px;
+}
+.prov-sidebar {
+  display: flex; flex-direction: column;
+  border: 1px solid rgba(255,255,255,.12); border-radius: 10px;
+  background: rgba(0,0,0,.18); overflow: hidden;
+}
+.prov-sidebar-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,.1);
+  font-size: 12px; font-weight: 700; color: var(--accent);
+}
+.prov-sidebar-head button, #btnProbeProvider, #btnProbeHuman, #btnProbeRed, #btnProbeBlack, .stab {
+  white-space: nowrap; flex-shrink: 0;
+}
+.prov-list {
+  flex: 1; max-height: 360px; overflow-y: auto; padding: 6px;
+}
+.prov-group-title {
+  font-size: 11px; color: var(--muted); padding: 6px 8px 3px; font-weight: 700;
+}
+.prov-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 6px 8px; border-radius: 7px; cursor: pointer; font-size: 12px;
+  margin-bottom: 2px; transition: background .12s;
+}
+.prov-item:hover { background: rgba(255,255,255,.07); }
+.prov-item.active { background: rgba(242,193,78,.18); outline: 1px solid var(--accent); }
+.prov-item-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prov-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: rgba(255,255,255,.18); }
+.prov-dot.on { background: #4ade80; box-shadow: 0 0 6px rgba(74,222,128,.6); }
+.prov-count { font-size: 10px; color: var(--muted); flex-shrink: 0; }
+.prov-detail {
+  border: 1px solid rgba(255,255,255,.12); border-radius: 10px;
+  padding: 12px 16px; background: rgba(0,0,0,.16); min-width: 0;
+}
+.prov-detail .row label { width: 72px; }
+.prov-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.prov-badge, .cap-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  border: 1px solid rgba(242,193,78,.45); background: rgba(242,193,78,.12);
+  color: var(--accent); flex-shrink: 0; white-space: nowrap;
+}
+.cap-badge.is-std { border-color: rgba(255,255,255,.22); background: rgba(255,255,255,.07); color: var(--muted); }
+.cap-badge.is-think { border-color: rgba(110,231,183,.5); background: rgba(16,185,129,.14); color: #86efac; }
+.prov-adv {
+  margin: 8px 0; border: 1px dashed rgba(255,255,255,.15); border-radius: 8px;
+  padding: 6px 10px; font-size: 12px;
+}
+.prov-adv > summary { cursor: pointer; color: var(--muted); font-size: 12px; user-select: none; }
+.prov-models-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin: 12px 0 6px; font-size: 12px; font-weight: 700;
+}
+.prov-models-head > span { white-space: nowrap; }
+.prov-models-head input {
+  width: 190px; padding: 4px 8px; border-radius: 6px;
+  border: 1px solid rgba(255,255,255,.18); background: rgba(0,0,0,.25);
+  color: var(--text); font-size: 12px;
+}
+.prov-model-chips {
+  display: flex; flex-wrap: wrap; gap: 6px; max-height: 175px; overflow-y: auto;
+  padding: 6px; border: 1px solid rgba(255,255,255,.09); border-radius: 8px;
+  background: rgba(0,0,0,.2);
+}
+.m-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 9px; border-radius: 999px; font-size: 11px;
+  border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.05);
+  color: var(--text);
+}
+.m-chip .m-tag { font-size: 10px; color: #86efac; }
+.m-chip.is-std .m-tag { color: var(--muted); }
+.radio-row label.is-disabled { opacity: .35; cursor: not-allowed; }
+@media (max-width: 720px) {
+  .prov-layout { grid-template-columns: 1fr; }
+}
+
 /* ---------- 响应式 ---------- */
 @media (max-width: 900px) {
   #main { flex-direction: column; overflow-y: auto; }

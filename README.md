@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![在线试玩](https://img.shields.io/badge/在线试玩-GitHub%20Pages-blue.svg)](https://zoushuling.github.io/ai-chinese-chess/)
 [![纯前端 零依赖](https://img.shields.io/badge/纯前端-零依赖-orange.svg)](scripts/serve.js)
-[![测试 396 项](https://img.shields.io/badge/测试-396%20项-brightgreen.svg)](tests/)
+[![测试 416 项](https://img.shields.io/badge/测试-416%20项-brightgreen.svg)](tests/)
 
 <p align="center">
   <img src="docs/assets/game-preview.png" alt="AI 对话象棋界面预览" width="760"/>
@@ -113,7 +113,14 @@ AI对话象棋/
 ├── docs/
 │   ├── engine-upgrade-feasibility.md  引擎升级可行性分析
 │   ├── llm-reasoning-support.md       推理模型接入方案（对应「推理模型」模式）
+│   ├── dsh-plugin-feasibility.md      DSH 插件化可行性分析
+│   ├── dsh-plugin-redesign-plan.md    DSH 插件重构与实施计划
 │   └── assets/game-preview.png        README 界面预览图（真实游戏截图）
+├── dsh-plugin/           DSH 插件版（dsh-xiangqi：纯规则共享、双会话机机对战、dsh-soul-md 人设卡集成）
+│   ├── index.js / package.json / cordis.patch.yml / README.md
+│   ├── lib/              rules / store / orchestrator / persona-bridge / tools / commands / routes
+│   ├── client/client.js  右侧栏会话标签页 + 左侧栏象棋大厅（buildless React）
+│   └── tests/selftest.mjs  20 项：插件综合自测与关键 Loop 回归
 ├── .github/workflows/
 │   ├── ci.yml            测试 + 单文件版构建校验（push / PR 自动跑）
 │   └── pages.yml         推送到 main 后自动启用并部署 GitHub Pages
@@ -141,9 +148,17 @@ node scripts/build-single-file.js   # 修改源码后重新生成 ai-chinese-che
 
 > 该文件是生成产物，请勿直接手改；修改 `index.html` / `css/` / `js/` 后运行上面的命令即可同步。
 
+## 🧩 DSH 插件版（`dsh-xiangqi`）
+
+除独立纯前端网页版外，仓库还包含面向 **DeepSeek Harness（DSH）Web GUI** 的插件 [dsh-plugin/](dsh-plugin/README.md)：
+
+- **纯模型原生思考对弈**：仅共享 `js/engine.js` 作纯规则裁决（零搜索引擎、零开局库、零评分提示），完全依赖模型与 DSH Harness 推理。
+- **双图形入口**：右侧栏会话标签页（「中国象棋」）与左侧栏独立大厅（「象棋大厅」），支持人机对战、双会话机机对战、模型与工作区选择、游标分段发言流与对局删除。
+- **工具隔离与人设集成**：普通编码会话完全不可见（零 KV cache 污染），支持 `dsh-soul-md` 人设卡一键导入与绑定。
+
 ## 🧪 测试
 
-全部测试只用 Node 内置模块，无需 npm install：
+网页端测试只用 Node 内置模块，无需 npm install：
 
 ```bash
 node tests/test_engine.js         # 47 项  规则引擎：走法生成/记谱/将军/将死/困毙/搜索/评估对称性/开局库
@@ -154,9 +169,10 @@ node tests/test_cot_guide.js      # 39 项  CoT 引导脚手架（buildCoTGuide 
 node tests/test_logger.js         # 19 项  运行日志：环形缓冲/持久化/脱敏/导出
 node tests/test_react_judge.js    # 23 项  好棋/臭棋判定（moveLoss 分档 / 红黑视角对称）
 node tests/smoke_dom.js           # 142 项 主流程冒烟：初始化/走子/AI 应招/悔棋审批/FC 走子·悔棋·聊天/降级/辱骂硬底线/MiMo TTS/好感度联动/长将/TTS
+node dsh-plugin/tests/selftest.mjs # 20 项  DSH 插件综合自测：纯规则/条件隔离/人设桥接/机机编排/游标发言/Loop 回归
 ```
 
-合计 **396 项**，push 前应全部通过。CI（`.github/workflows/ci.yml`）会在每次 push / PR 自动跑这 8 个套件，并校验单文件版产物是最新的。
+合计 **416 项**（网页端 396 项 + DSH 插件 20 项），push 前应全部通过。CI（`.github/workflows/ci.yml`）会在每次 push / PR 自动跑这 9 个测试脚本，并校验单文件版产物是最新的。
 
 ## 🎮 玩法提示
 
@@ -182,7 +198,7 @@ node tests/smoke_dom.js           # 142 项 主流程冒烟：初始化/走子/A
 
 ## 📦 版本历史
 
-完整更新日志见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **V0.5.3**（2026-09-08）。
+完整更新日志见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **V0.6.0**（2026-12-21）。
 
 ## 📄 开源协议
 

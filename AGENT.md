@@ -67,7 +67,14 @@
 ├── docs/
 │   ├── assets/game-preview.png  README preview screenshot
 │   ├── engine-upgrade-feasibility.md  Engine upgrade feasibility analysis (Chinese)
-│   └── llm-reasoning-support.md       Reasoning-model integration design — covers mode 2 of deep thinking only
+│   ├── llm-reasoning-support.md       Reasoning-model integration design — covers mode 2 of deep thinking only
+│   ├── dsh-plugin-feasibility.md      DSH plugin feasibility analysis (Chinese)
+│   └── dsh-plugin-redesign-plan.md    DSH plugin redesign & rollout plan (Chinese)
+├── dsh-plugin/             DSH plugin package (dsh-xiangqi): pure rules sharing, AI-vs-AI orchestration, dsh-soul-md persona integration
+│   ├── index.js / package.json / cordis.patch.yml / README.md
+│   ├── lib/                rules, store, orchestrator, persona-bridge, tools, commands, routes
+│   ├── client/client.js    Right sidebar tab + lobby panel (buildless React)
+│   └── tests/selftest.mjs  Plugin self-test + critical-loop regression tests (20 items)
 ├── .gitattributes          Line-ending rules; pins ai-chinese-chess.html to LF
 └── .gitignore              Local caches, outputs/, secrets, editor scratch — never commit
 ├── .github/workflows/
@@ -111,9 +118,10 @@ node tests/test_react_judge.js  # good/blunder verdict tests (moveLoss/classifyL
 node tests/test_llm_reasoning.js  # reasoning-model param dispatch (inferReasoning)
 node tests/test_cot_guide.js # CoT-guide scaffolding (buildCoTGuide / two-mode independence)
 node tests/smoke_dom.js      # DOM smoke tests (simulates main flow)
+node dsh-plugin/tests/selftest.mjs  # DSH plugin self-test & loop regressions
 ```
 
-All eight suites must exit 0 before pushing. Current totals (**396 passing**):
+All nine suites must exit 0 before pushing. Current totals (**416 passing**):
 
 | Suite | Items | Suite | Items |
 | --- | --- | --- | --- |
@@ -121,6 +129,7 @@ All eight suites must exit 0 before pushing. Current totals (**396 passing**):
 | `test_affinity.js` | 59 | `test_logger.js` | 19 |
 | `test_fc.js` | 37 | `test_react_judge.js` | 23 |
 | `test_llm_reasoning.js` | 30 | `smoke_dom.js` | 142 |
+| `dsh-plugin/tests/selftest.mjs` | 20 | | |
 
 When you add or change assertions, update the count here, in `README.md` (badge + test list), and in `CHANGELOG.md`.
 

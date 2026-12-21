@@ -39,6 +39,9 @@ jobs:
       - name: DOM 桩冒烟测试
         run: node tests/smoke_dom.js
 
+      - name: DSH 插件综合自测
+        run: node dsh-plugin/tests/selftest.mjs
+
       - name: 校验单文件版构建产物是最新的
         run: |
           node scripts/build-single-file.js
